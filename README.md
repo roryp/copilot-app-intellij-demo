@@ -14,7 +14,7 @@ It runs, and its 9 tests pass, but it sits on an old stack with well-known vulne
 | snakeyaml | 1.28 (pinned) |
 | log4j-core / log4j-api | 2.14.1 (pinned) |
 
-[CVES.md](CVES.md) lists the known CVEs for each library, with sources. [DEMO.md](DEMO.md) is the run of show.
+[CVES.md](CVES.md) lists the known CVEs for each library, with sources. [DEMO.md](DEMO.md) is the run of show. [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) is the screenshot walkthrough from the 24 Nov 2026 rehearsal.
 
 ## Quick start
 
@@ -58,10 +58,10 @@ It also builds and passes on JDK 25, because it compiles for Java 8.
 
 ## Reset to the start
 
-The untouched app is tagged `legacy-start`. To throw away an upgrade and start again:
+The demo starting point is tagged `demo-start` (legacy Java 8 / Spring Boot 2.5.6, plus the docs). To throw away an upgrade and start again:
 
 ```bash
 ./reset-demo.sh
 ```
 
-It runs `git reset --hard legacy-start`, removes untracked files (including `.github/modernize/` and any `target/`), and deletes any branches that an upgrade made.
+It runs `git reset --hard demo-start`, removes untracked files (including `.github/modernize/` and any `target/`), and deletes local `appmod/*` and `upgrade/*` branches. The original code-only tag `legacy-start` is left in place.

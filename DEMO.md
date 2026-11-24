@@ -1,91 +1,123 @@
 # Run of show: Modernize Legacy Java with the GitHub Copilot App and IntelliJ IDEA
 
-One app, three beats, one for each "You will learn" point. You type prompts; the agents do the work.
+The Copilot app plans the upgrade and files an issue. IntelliJ does the upgrade and fixes what breaks. Then the app opens the PR, reviews it and merges it.
 
-| Beat | Tool | Time on stage |
+Rehearsed 24 Nov 2026. Hands-on time was about 25 minutes, of which the IntelliJ upgrade was about 14. The screenshot walkthrough, with the exact prompts, is in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md). The upgraded end state from that rehearsal is on the branch [`rehearsal-2026-11-24`](https://github.com/roryp/legacy-java-modernize-demo/tree/rehearsal-2026-11-24).
+
+| Step | Tool | Time on stage |
 |---|---|---|
-| 1. Plan the upgrade | GitHub Copilot app | ~5 min |
-| 2. Find the vulnerable dependencies | IntelliJ IDEA + GitHub Copilot modernization | ~5 min |
-| 3. Run the upgrade and watch the fixes | IntelliJ IDEA + GitHub Copilot modernization | ~10 min agent time |
+| 1. Plan the upgrade and file an issue | GitHub Copilot app | ~2 min |
+| 2. Find the CVEs and run the upgrade | IntelliJ IDEA + GitHub Copilot modernization | ~14 min |
+| 3. Open, review and merge the PR | GitHub Copilot app | ~4 min |
 
 ## Before the session
 
 - [ ] JDK 8 and JDK 25 installed, and both added in IntelliJ (File → Project Structure → SDKs).
-- [ ] IntelliJ IDEA 2026.3, GitHub Copilot plugin 1.21.1 or later, GitHub Copilot modernization plugin 1.14.3 or later.
-- [ ] GitHub Copilot app installed and signed in, with this folder added (Add repository → local folder).
-- [ ] Do one full rehearsal of beat 3, then run `./reset-demo.sh`. That fills `~/.m2` with the Spring Boot 4 libraries, so the live upgrade doesn't wait on downloads.
+- [ ] IntelliJ IDEA 2026.3, GitHub Copilot plugin 1.21.1 or later, GitHub Copilot modernization plugin **1.14.3** or later. Check the version after a restart.
+- [ ] GitHub Copilot app 1.5.0 installed and signed in, with this folder added. Set tool permissions to **Approve all**.
+- [ ] Paste prompts. Don't type them: the app can lag and send a half-typed prompt.
+- [ ] Do one full rehearsal of step 2, then run `./reset-demo.sh`. That fills `~/.m2` with the Spring Boot 4 libraries, so the live upgrade doesn't wait on downloads.
 - [ ] `./mvnw verify` on JDK 8 passes: 9 tests.
 - [ ] Open the project in IntelliJ with **Project SDK = 1.8**, then open `pom.xml` and `SecurityConfig.java` in tabs.
 - [ ] In the Copilot chat, Configure tools (sliders icon) → search `appmod` → **appmod-mcp-server** started and ticked.
 - [ ] In Settings → GitHub Copilot, sandbox off for new sessions, so the agent can run Maven.
 
-## Beat 1: Plan the upgrade in the GitHub Copilot app
+## Step 1: Plan the upgrade and file an issue
 
-Show the app running `http://localhost:8080` first (`./mvnw spring-boot:run`): six products, three reorder messages, and the footer line **Java 1.8 · Spring Boot 2.5.6**. Stop it.
+Show the app running at `http://localhost:8080` first (`./mvnw spring-boot:run`): six products, three reorder messages, and the footer line **Java 1.8 · Spring Boot 2.5.6**. Stop it.
 
-In the Copilot app, start a new session on this folder, choose **Plan** mode, and send:
+In the Copilot app, start a new session on this folder, stay in **Plan** mode, and paste:
 
-> This is a 2021 Spring Boot 2.5 inventory service on Java 8. Plan an upgrade to Java 25 and the latest Spring Boot 4. Don't change any code. Give me one short plan with three parts: the libraries with known CVEs and the version that fixes each; the code the upgrade forces us to change, file by file; and which tests will probably break, and why.
+```
+Plan an upgrade of this app to Java 25 and the latest Spring Boot 4. List the vulnerable dependencies and their CVEs, the code changes the upgrade will force, and the tests likely to break. Don't change any code.
+```
 
-What to point at in its plan:
+The rehearsal's plan took about 70 seconds. Point at:
 
-- **CVEs:** log4j-core 2.14.1 (Log4Shell), commons-text 1.9 (Text4Shell), snakeyaml 1.28, jackson-databind 2.12.5, H2 1.4.200, and Spring Framework 5.3.12 (Spring4Shell).
-- **Forced changes:** `javax.*` → `jakarta.*` in 5 files; `WebSecurityConfigurerAdapter` → a `SecurityFilterChain` bean; `HandlerInterceptorAdapter` → `HandlerInterceptor`; `new Constructor(SeedData.class)` → needs `LoaderOptions` in SnakeYAML 2.
-- **Likely test breaks:** H2 2.x reserves `key` and `value` (the `Setting` entity); Spring 6+ no longer matches `/api/products/` to `/api/products`; `AutoConfigureMockMvc` moves package in Boot 4.
+- **CVEs:** log4j-core 2.14.1 (Log4Shell, CVE-2021-44228), commons-text 1.9 (Text4Shell, CVE-2022-42889), snakeyaml 1.28 (CVE-2022-1471), jackson-databind, H2, and Spring Framework (Spring4Shell, CVE-2022-22965), plus Tomcat.
+- **Forced changes:** `javax.*` → `jakarta.*` in 5 files; `WebSecurityConfigurerAdapter` → a `SecurityFilterChain` bean; `HandlerInterceptorAdapter` → `HandlerInterceptor`; SnakeYAML needs `LoaderOptions`; H2 2.x reserves the `key` and `value` columns; trailing slash on `/api/products/`.
+- **Tests at risk:** all 9.
 
-It may miss one or two of these. That's fine: say so, and let beat 3 find them.
+Choose **Exit plan mode and I will prompt myself**. Do not approve the plan in the app. Then paste:
 
-Don't approve the plan in the app. The app plans; IntelliJ runs it.
+```
+Create a GitHub issue on roryp/legacy-java-modernize-demo titled "Upgrade to Java 25 and Spring Boot 4" with this plan as the body, as a checklist. Tell me the issue number and URL.
+```
 
-## Beat 2: Find the vulnerable dependencies in IntelliJ IDEA
+The rehearsal created issue #4 in about 55 seconds. The issue is now the shared to-do list for the upgrade.
 
-1. **In the editor.** Open `pom.xml`. The vulnerable dependencies are highlighted; hover `log4j-core` to show CVE-2021-44228 and its score.
-2. **The whole list.** Code → Analyze Code → **Vulnerable Dependencies**. The **Security** tab lists every vulnerable library, including the ones Spring Boot brings in (Tomcat, Spring Framework, H2, Logback). The data comes from Mend.io and OSV.
-3. **The modernization plugin's CVE scan.** In the Copilot chat, pick the **modernize-java-security** agent, and send:
+## Step 2: Find the CVEs and run the upgrade
 
-   > Scan this project's dependencies for known CVEs. Only report them; don't change anything yet.
+1. In IntelliJ, open `pom.xml`. The vulnerable dependencies are highlighted; hover `log4j-core` to show CVE-2021-44228.
+2. Code → Analyze Code → **Vulnerable Dependencies**. The **Security** tab lists every vulnerable library, including the ones Spring Boot brings in. The rehearsal showed 34 issues. [CVES.md](CVES.md) has the full list if you want a slide.
+3. Start a new Copilot Chat in **Agent** mode, choose the **modernize-java-upgrade** agent, and leave the model on **Copilot Fusion** Standard (selecting the agent resets the model to Fusion). Paste:
 
-   It runs the plugin's `appmod-validate-cves-for-java` tool and lists the CVEs per library. Point out the difference: IntelliJ shows everything on the classpath; the plugin's check mainly looks at the libraries in `pom.xml`.
+```
+Upgrade this app to Java 25 and the latest Spring Boot 4. Use the JDK 25 that's installed. Fix every library with known CVEs. Keep all 9 tests and what they check; don't delete or weaken any test.
+```
 
-[CVES.md](CVES.md) has the full list with sources if you want a slide.
+It writes a plan under `.github/modernize/java-upgrade/`, asks you to confirm, then upgrades in steps and builds and tests after each one. Confirm the plan. Approve Maven with **Allow Once**, then **Allow all commands in this Session** for `mvnw`.
 
-## Beat 3: Run the upgrade and watch Copilot fix what breaks
+The rehearsal ran from 16:58 to 17:12 (Africa/Johannesburg), about 14 minutes, and used 8.2 credits. It hit one test-compile failure and fixed it, then reported a clean CVE scan.
 
-Start a new chat, choose the **modernize-java-upgrade** agent, check it says **Copilot** (not Local) under the box, and send:
-
-> Upgrade this app to Java 25 and the latest Spring Boot 4. Use the JDK 25 that's installed. Fix every library with known CVEs. Keep all 9 tests and what they check; don't delete or weaken any test.
-
-It writes `plan.md` under `.github/modernize/java-upgrade/`, asks you to confirm, then upgrades in steps and builds and tests after each one. Confirm the plan.
-
-What breaks, in the order you'll usually see it (all checked on Spring Boot 4.2.0, Java 25):
+What usually breaks (checked on Spring Boot 4.2.0, Java 25):
 
 | # | Failure | Where | Fix Copilot should make |
 |---|---|---|---|
-| 1 | Build: `package javax.persistence does not exist` (and `javax.validation`, `javax.servlet`) | 5 files | `jakarta.*` imports |
-| 2 | Build: `cannot find symbol WebSecurityConfigurerAdapter`; `csrf()` can't be applied | `SecurityConfig` | `SecurityFilterChain` bean, `authorizeHttpRequests`, `requestMatchers`, `InMemoryUserDetailsManager` |
-| 3 | Build: `cannot find symbol HandlerInterceptorAdapter` | `TimingInterceptor` | `implements HandlerInterceptor` |
-| 4 | Build: `Class<SeedData> cannot be converted to LoaderOptions` | `SeedDataLoader` | `new Constructor(SeedData.class, new LoaderOptions())` |
-| 5 | Test build: `package org.springframework.boot.test.autoconfigure.web.servlet does not exist` | `ProductApiTest` | `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc` and `spring-boot-starter-webmvc-test` |
-| 6 | Tests: all 7 `ProductApiTest` tests error; `Syntax error in SQL statement "create table setting ([*]key ..."` | `Setting` entity, H2 2.x | Rename the columns, e.g. `@Column(name = "setting_key")` |
-| 7 | Test: `oldStoreTillsThatAddATrailingSlashStillWork`: `expected:<200> but was:<404>` | `ProductController` | Map both paths: `@GetMapping({"/products", "/products/"})` |
+| 1 | `package javax.persistence does not exist` (and `javax.validation`, `javax.servlet`) | 5 files | `jakarta.*` imports |
+| 2 | `cannot find symbol WebSecurityConfigurerAdapter` | `SecurityConfig` | `SecurityFilterChain` bean, `authorizeHttpRequests`, `requestMatchers` |
+| 3 | `cannot find symbol HandlerInterceptorAdapter` | `TimingInterceptor` | `implements HandlerInterceptor` |
+| 4 | `Class<SeedData> cannot be converted to LoaderOptions` | `SeedDataLoader` | `new Constructor(SeedData.class, new LoaderOptions())` |
+| 5 | `package org.springframework.boot.test.autoconfigure.web.servlet does not exist` | `ProductApiTest` | `AutoConfigureMockMvc` from `spring-boot-starter-webmvc-test` |
+| 6 | `Syntax error in SQL statement "create table setting ([*]key ..."` | `Setting` entity, H2 2.x | Rename the columns, e.g. `@Column(name = "setting_key")` |
+| 7 | `oldStoreTillsThatAddATrailingSlashStillWork`: expected 200, was 404 | `ProductController` | Map both paths: `@GetMapping({"/products", "/products/"})` |
 
-At the end, `./mvnw verify` shows **Tests run: 9, Failures: 0**, and it writes `summary.md` next to the plan.
+At the end, 9 of 9 tests pass, the home page footer is **Java 25.0.5 · Spring Boot 4.2.0**, and the CVE scan is clean. Set the Project SDK to 25, run the app, and refresh `http://localhost:8080`.
 
-**Close the loop:**
+The agent works on `appmod/java-upgrade-<timestamp>` and commits each step. Squash that onto `upgrade/java25-boot4` and push, so step 3 can open a PR into `main`:
 
-1. Click **Keep All**, reload Maven (Ctrl+Shift+O), and run **Vulnerable Dependencies** again. If anything Spring Boot brings in is still flagged, send:
+```bash
+git checkout main
+git checkout -b upgrade/java25-boot4
+git merge --squash appmod/java-upgrade-<timestamp>
+git commit -m "Upgrade to Java 25 and Spring Boot 4"
+git push -u origin upgrade/java25-boot4
+```
 
-   > IntelliJ's Vulnerable Dependencies check still flags these: <names>. Override each with a fixed version, or exclude it if there's no fix, and keep the tests passing.
+## Step 3: Open the PR, review it and merge it
 
-2. Set the Project SDK to 25, run the app, and refresh `http://localhost:8080`: same six products and reorders, footer now **Java 25 · Spring Boot 4.x**.
+In the Copilot app, start a new session and switch from **Plan** to **Interactive**. Paste, with your issue number:
+
+```
+Open a pull request on roryp/legacy-java-modernize-demo from branch upgrade/java25-boot4 into main. Title "Upgrade to Java 25 and Spring Boot 4". In the body, summarize the changes, the CVEs fixed and the test results, and add "Closes #<issue>". Tell me the PR number.
+```
+
+If the app says its PR tool cannot pick a source branch and asks to use `gh`, say **Yes**. The rehearsal opened PR #5 in about 2 minutes.
+
+Then paste:
+
+```
+Review that PR's diff and tell me anything risky before merging. Keep it short.
+```
+
+The rehearsal's review (about 1 minute) flagged that only `/api/products/` keeps the trailing slash, that Commons Text disables some lookups, and that there are no CI checks.
+
+If you are happy, paste:
+
+```
+Squash merge the PR and delete the branch.
+```
+
+That took about 1 minute. `Closes #<issue>` auto-closes the issue only when the PR merges into `main`. If you merged into another branch, paste `Close issue #<issue> as completed.`
 
 ## If something goes wrong
 
+- **A half-typed prompt created a duplicate issue:** close the duplicate and keep going. Paste, don't type.
 - **Copilot tries to download a JDK, and it fails:** tell it to use the installed JDK 25 for every step.
-- **A compile fails with `Cannot load from object array because "this.hashes" is null`:** that's javac crashing inside Maven on JDK 25 while it reports compile errors, not a real error message. Tell Copilot to run Maven with `-Dmaven.compiler.fork=true` to see the real errors.
+- **A compile fails with `Cannot load from object array because "this.hashes" is null`:** that's javac crashing inside Maven on JDK 25 while it reports compile errors. Tell Copilot to run Maven with `-Dmaven.compiler.fork=true`. It did not happen in the 24 Nov rehearsal.
 - **`Access is denied` or Maven won't run:** the Copilot sandbox is on. Turn it off and start a new chat.
 - **It deletes or `@Disabled`s the trailing-slash test:** tell it the store tills can't change, so the test stays, and the app must answer on both paths.
-- **Out of time:** `git stash` isn't needed; just run `./reset-demo.sh` afterwards.
+- **Out of time:** run `./reset-demo.sh` afterwards.
 
 ## Reset
 
@@ -93,4 +125,4 @@ At the end, `./mvnw verify` shows **Tests run: 9, Failures: 0**, and it writes `
 ./reset-demo.sh        # or .\reset-demo.ps1 on Windows
 ```
 
-Back to the tag `legacy-start`: Java 8, Spring Boot 2.5.6, 9 passing tests, no `.github/modernize/` folder.
+Back to the tag `demo-start`: Java 8, Spring Boot 2.5.6, 9 passing tests, plus these docs. Local `appmod/*` and `upgrade/*` branches are deleted. The original code-only tag `legacy-start` is left in place.

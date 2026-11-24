@@ -1,6 +1,12 @@
 # Known vulnerabilities in the legacy stack
 
-Pulled from the [OSV.dev API](https://osv.dev) on 24 Nov 2026 for the exact versions this app resolves (`./mvnw dependency:list`). Each ID links to its GitHub advisory; the CVE links go to NVD. Counts change as new advisories are published.
+Historical snapshot pulled from the [OSV.dev API](https://osv.dev) on 24 Nov 2026 for the original Spring Boot 2.5.6 baseline's exact resolved versions. Each ID links to its GitHub advisory; the CVE links go to NVD. Counts change as new advisories are published.
+
+This is not a scan of the upgraded application. Re-scan resolved dependencies after any upgrade.
+
+## Post-upgrade scan
+
+On 24 Nov 2026, the resolved compile, runtime, and test dependencies for Spring Boot 4.2.0 were checked with the Java dependency CVE validator. The scan found no known CVEs requiring a fix.
 
 **Bold** rows are the headline ones worth naming on stage.
 
@@ -268,4 +274,3 @@ Pulled from the [OSV.dev API](https://osv.dev) on 24 Nov 2026 for the exact vers
 | [CVE-2022-22968](https://nvd.nist.gov/vuln/detail/CVE-2022-22968) | [GHSA-g5mm-vmx4-3rg7](https://github.com/advisories/GHSA-g5mm-vmx4-3rg7) | High | 5.3.19, 5.2.21.RELEASE | Improper handling of case sensitivity in Spring Framework |
 | [CVE-2024-38820](https://nvd.nist.gov/vuln/detail/CVE-2024-38820) | [GHSA-4gc7-5j7h-4qph](https://github.com/advisories/GHSA-4gc7-5j7h-4qph) | Moderate | 6.1.14 | Spring Framework DataBinder Case Sensitive Match Exception |
 | [CVE-2025-22233](https://nvd.nist.gov/vuln/detail/CVE-2025-22233) | [GHSA-4wp7-92pw-q264](https://github.com/advisories/GHSA-4wp7-92pw-q264) | Low | 6.2.7, 6.1.20 | Spring Framework DataBinder Case Sensitive Match Exception |
-

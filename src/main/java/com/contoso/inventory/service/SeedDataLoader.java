@@ -7,6 +7,7 @@ import com.contoso.inventory.repo.SettingRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 
@@ -26,7 +27,7 @@ public class SeedDataLoader implements CommandLineRunner {
     }
 
     public static SeedData read(InputStream in) {
-        Yaml yaml = new Yaml(new Constructor(SeedData.class));
+        Yaml yaml = new Yaml(new Constructor(SeedData.class, new LoaderOptions()));
         return yaml.load(in);
     }
 

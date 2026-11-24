@@ -16,6 +16,13 @@ It runs, and its 9 tests pass, but it sits on an old stack with well-known vulne
 
 [CVES.md](CVES.md) lists the known CVEs for each library, with sources. [DEMO.md](DEMO.md) is the run of show.
 
+## Quick start
+
+1. Install JDK 8 and point `JAVA_HOME` at it.
+2. Start the app: `./mvnw spring-boot:run` (on Windows, `.\mvnw.cmd spring-boot:run`).
+3. Open http://localhost:8080.
+4. To reset the demo to the untouched app, run `./reset-demo.sh`.
+
 ## What's in it
 
 | File | What it does | Why it's interesting for the upgrade |

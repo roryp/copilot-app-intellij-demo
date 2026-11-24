@@ -1,15 +1,18 @@
 package com.contoso.inventory.model;
 
-import javax.persistence.Entity;
-import javax.persistence.Id;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 
 /** Simple key/value settings table, editable by store admins. */
 @Entity
 public class Setting {
 
     @Id
+    @Column(name = "\"key\"")
     private String key;
 
+    @Column(name = "\"value\"")
     private String value;
 
     public Setting() {

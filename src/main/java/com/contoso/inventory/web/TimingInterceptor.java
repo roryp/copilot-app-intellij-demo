@@ -1,12 +1,12 @@
 package com.contoso.inventory.web;
 
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import org.springframework.web.servlet.HandlerInterceptor;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /** Adds an X-Response-Time header to every API call. */
-public class TimingInterceptor extends HandlerInterceptorAdapter {
+public class TimingInterceptor implements HandlerInterceptor {
 
     private static final String START = TimingInterceptor.class.getName() + ".start";
 

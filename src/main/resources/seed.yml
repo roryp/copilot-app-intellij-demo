@@ -1,0 +1,9 @@
+lowStockThreshold: 5
+reorderTemplate: "Reorder ${sku} (${name}): only ${stock} left. Sent ${date:yyyy-MM-dd}."
+products:
+  - { sku: TENT-2P,  name: "Two-person tent",     price: 149.00, stock: 12 }
+  - { sku: BAG-20L,  name: "20 L day pack",       price: 59.50,  stock: 3 }
+  - { sku: BOOT-M42, name: "Trail boots (42)",    price: 119.99, stock: 0 }
+  - { sku: STOVE-1,  name: "Camp stove",          price: 39.00,  stock: 8 }
+  - { sku: LAMP-H,   name: "Head lamp",           price: 24.95,  stock: 4 }
+  - { sku: BOTTLE-1, name: "1 L steel bottle",    price: 18.00,  stock: 25 }

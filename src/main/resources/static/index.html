@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Contoso Inventory</title>
+<style>body{font-family:system-ui,sans-serif;margin:2rem}table{border-collapse:collapse}td,th{padding:.4rem .8rem;border-bottom:1px solid #ddd;text-align:left}.low{color:#b00020;font-weight:600}</style>
+</head>
+<body>
+<h1>Contoso Inventory</h1>
+<p id="stack"></p>
+<table><thead><tr><th>SKU</th><th>Product</th><th>Price</th><th>Stock</th></tr></thead><tbody id="rows"></tbody></table>
+<h2>Reorders</h2><ul id="reorders"></ul>
+<script>
+fetch('/api/products').then(r => r.json()).then(ps => {
+  document.getElementById('rows').innerHTML = ps.map(p =>
+    `<tr><td>${p.sku}</td><td>${p.name}</td><td>$${p.price.toFixed(2)}</td><td class="${p.stock < 5 ? 'low' : ''}">${p.stock}</td></tr>`).join('');
+});
+fetch('/api/reorders').then(r => r.json()).then(ms => {
+  document.getElementById('reorders').innerHTML = ms.map(m => `<li>${m}</li>`).join('');
+});
+fetch('/api/version').then(r => r.json()).then(v => {
+  document.getElementById('stack').textContent = `Java ${v.java} · Spring Boot ${v.springBoot}`;
+});
+</script>
+</body>
+</html>

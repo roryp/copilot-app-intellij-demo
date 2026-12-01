@@ -1,0 +1,14 @@
+### List inventory
+GET http://localhost:8080/api/items
+
+### Get one item (Trail Mix is exactly at its reorder level)
+GET http://localhost:8080/api/items/CNT-MIX-500
+
+### Get one item (Headlamp is exactly at its reorder level)
+GET http://localhost:8080/api/items/CNT-LAMP-01
+
+### Runtime versions
+GET http://localhost:8080/api/version
+
+### Restock summary — added in Step 1 of the walkthrough
+GET http://localhost:8080/api/items/restock-summary

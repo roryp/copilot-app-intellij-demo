@@ -1,0 +1,19 @@
+{
+  "name": "Contoso Inventory Service",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-boot-dev-pack",
+        "GitHub.copilot"
+      ]
+    }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "Inventory Service" }
+  },
+  "postCreateCommand": "./mvnw -B test",
+  "remoteUser": "vscode"
+}

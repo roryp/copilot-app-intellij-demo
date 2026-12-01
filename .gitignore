@@ -3,3 +3,8 @@ target/
 *.iml
 .vscode/
 *.log
+.DS_Store
+.settings/
+.classpath
+.project
+*.swp

@@ -1,67 +1,57 @@
-# Contoso Inventory Service (legacy)
+# Contoso Inventory Service
 
-A small stock-and-reorder service for Contoso Outdoor stores, written in 2021 and never upgraded. It's the starting point for the session **Modernize Legacy Java with the GitHub Copilot App and IntelliJ IDEA**.
+A small stock-and-restock service for Contoso Outdoor stores. It is the starting point for the session **Better Together: The GitHub Copilot App and IntelliJ IDEA**.
 
-It runs, and its 9 tests pass, but it sits on an old stack with well-known vulnerabilities:
+> See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app. We build a feature with the Copilot app, then bring it into IntelliJ to test and profile it. When a bug turns up, watch Copilot use IntelliJ's own MCP tools to track it down and fix it.
 
-| | Version |
-|---|---|
-| Java | 8 |
-| Spring Boot | 2.5.6 (Spring Framework 5.3.12, Spring Security 5.5.3, Hibernate 5.4, Tomcat 9.0.54) |
-| H2 | 1.4.200 |
-| jackson-databind | 2.12.5 (pinned) |
-| commons-text | 1.9 (pinned) |
-| snakeyaml | 1.28 (pinned) |
-| log4j-core / log4j-api | 2.14.1 (pinned) |
+**You will learn**
 
-[CVES.md](CVES.md) lists the known CVEs for each library, with sources. [DEMO.md](DEMO.md) is the run of show. [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) is the screenshot walkthrough from the 24 Nov 2026 rehearsal.
+- Build features with agents in the GitHub Copilot app
+- Test and profile your code in IntelliJ IDEA
+- Let Copilot debug with IntelliJ's tools
+
+The app is deliberately small: Java 21, Spring Boot 4.2, and an in-memory inventory (no database to install). The end-to-end speaker walkthrough is in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md).
 
 ## Quick start
 
-1. Install JDK 8 and point `JAVA_HOME` at it.
-2. Start the app: `./mvnw spring-boot:run` (on Windows, `.\mvnw.cmd spring-boot:run`).
-3. Open http://localhost:8080.
-4. To reset the demo to the untouched app, run `./reset-demo.sh`.
+Pick one — you do not need a local JDK if you use Docker or Codespaces.
+
+```bash
+# Local (JDK 21 or later)
+./mvnw test
+./mvnw spring-boot:run
+
+# Docker
+docker build -t contoso-inventory .
+docker run --rm -p 8080:8080 contoso-inventory
+```
+
+On Windows, use `.\mvnw.cmd` instead of `./mvnw`. Then open http://localhost:8080.
+
+Or open the repo in GitHub Codespaces / a Dev Container — [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) provides JDK 21 and runs the tests on create.
 
 ## What's in it
 
-| File | What it does | Why it's interesting for the upgrade |
-|---|---|---|
-| `model/Product.java`, `model/Setting.java` | JPA entities | `javax.persistence` and `javax.validation` imports. `Setting` has columns named `key` and `value`, which H2 2.x treats as reserved words |
-| `config/SecurityConfig.java` | Basic auth, admin-only endpoints | Extends `WebSecurityConfigurerAdapter` and uses `antMatchers`, both removed in Spring Security 6 |
-| `web/TimingInterceptor.java` | Adds `X-Response-Time` | Extends `HandlerInterceptorAdapter`, removed in Spring Framework 6 |
-| `web/RequestIdFilter.java` | Adds `X-Request-Id` | `javax.servlet` filter |
-| `web/ProductController.java` | REST API | `javax.validation.Valid`; old store tills call `/api/products/` with a trailing slash |
-| `service/SeedDataLoader.java` | Loads `seed.yml` at startup | `new Yaml(new Constructor(Class))`, removed in SnakeYAML 2.0 (the CVE-2022-1471 fix) |
-| `service/ReorderService.java` | Reorder messages from an admin-editable template | `StringSubstitutor.createInterpolator()` on commons-text 1.9 is the Text4Shell pattern (CVE-2022-42889) |
-| `audit/AuditLogger.java` | Audit trail | Calls Log4j 2.14.1 directly (Log4Shell, CVE-2021-44228) |
+Eight Contoso Outdoor items, each with an id, SKU, name, category, quantity, reorder level, and unit price.
 
-## Run it
-
-You need JDK 8. Point `JAVA_HOME` at it, then:
-
-```bash
-./mvnw verify                 # builds and runs the 9 tests
-./mvnw spring-boot:run        # http://localhost:8080
-```
-
-On Windows, use `.\mvnw.cmd`. The home page lists the six products, the reorder messages, and the Java and Spring Boot versions it runs on.
-
-API:
-
-| Call | Who |
+| Call | What it does |
 |---|---|
-| `GET /api/products`, `GET /api/products/{sku}`, `GET /api/reorders`, `GET /api/version` | Anyone |
-| `POST /api/admin/products`, `PUT /api/admin/products/{sku}/stock?stock=N` | `admin` / `admin` (basic auth) |
+| `GET /api/items` | List the catalog |
+| `GET /api/items/{sku}` | Look up one item |
+| `GET /api/version` | Java and Spring Boot versions |
 
-It also builds and passes on JDK 25, because it compiles for Java 8.
+[`PricingCalculator`](src/main/java/com/contoso/inventory/service/PricingCalculator.java) is the helper you will use in the demo. It knows whether an item needs restocking, how many units to order (up to twice the reorder level), and the discounted restock cost from the supplier price book. [`src/http/api.http`](src/http/api.http) is an IntelliJ HTTP Client file for exercising the API.
+
+All baseline tests pass, including [`ProfileDemoTest`](src/test/java/com/contoso/inventory/ProfileDemoTest.java), which you will profile in IntelliJ.
 
 ## Reset to the start
 
-The demo starting point is tagged `demo-start` (legacy Java 8 / Spring Boot 2.5.6, plus the docs). To throw away an upgrade and start again:
+The demo starting point is tagged `better-together-start`. To throw away in-progress work and start again:
 
 ```bash
 ./reset-demo.sh
 ```
 
-It runs `git reset --hard demo-start`, removes untracked files (including `.github/modernize/` and any `target/`), and deletes local `appmod/*` and `upgrade/*` branches. The original code-only tag `legacy-start` is left in place.
+On Windows, use `.eset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-start`, and removes untracked files.
+
+The original Java 8 modernization starting point is still tagged `legacy-start` and is left untouched.

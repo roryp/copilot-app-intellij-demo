@@ -42,6 +42,18 @@ class ItemApiTest {
     }
 
     @Test
+    void restockSummaryListsItemsBelowReorderLevel() throws Exception {
+        mvc.perform(get("/api/items/restock-summary"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.sku == 'CNT-TENT-01')].restockQuantity").value(13))
+                .andExpect(jsonPath("$.items[?(@.sku == 'CNT-TENT-01')].unitPrice").value(134.99))
+                .andExpect(jsonPath("$.items[?(@.sku == 'CNT-TENT-01')].lineCost").value(1754.87))
+                .andExpect(jsonPath("$.items[?(@.sku == 'CNT-STOVE-2')].restockQuantity").value(8))
+                .andExpect(jsonPath("$.items[?(@.sku == 'CNT-BOTTLE-1')]").isEmpty())
+                .andExpect(jsonPath("$.totalRestockCost").isNumber());
+    }
+
+    @Test
     void unknownSkuReturns404() throws Exception {
         mvc.perform(get("/api/items/NO-SUCH-SKU"))
                 .andExpect(status().isNotFound());

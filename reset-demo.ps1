@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 git checkout -q -f main
-git reset -q --hard better-together-v5
+git reset -q --hard better-together-v6
 git clean -q -fdx -e .idea/
 git worktree prune
-Write-Host "Reset to better-together-v5: $(git log -1 --format='%h %s')"
+Write-Host "Reset to better-together-v6: $(git log -1 --format='%h %s')"

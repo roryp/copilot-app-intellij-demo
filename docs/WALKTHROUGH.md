@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v5`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ use IntelliJ's built-in tools (via MCP) to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v6`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ use IntelliJ's built-in tools (via MCP) to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -12,7 +12,7 @@ A short, stage-ready walkthrough. The app on `main` (tag `better-together-v5`) a
 
 ### 1. Verify IntelliJ IDEA's built-in MCP Server (one-time setup)
 
-Open [roryp/legacy-java-modernize-demo](https://github.com/roryp/legacy-java-modernize-demo) in **IntelliJ IDEA Ultimate** (2025.2+ / 2026.3, JDK 21 or later, with the bundled **MCP Server** plugin and the **GitHub Copilot** plugin enabled):
+Open [roryp/copilot-app-intellij-demo](https://github.com/roryp/copilot-app-intellij-demo) in **IntelliJ IDEA Ultimate** (2025.2+ / 2026.3, JDK 21 or later, with the bundled **MCP Server** plugin and the **GitHub Copilot** plugin enabled):
 
 1. Open **Settings → AI → MCP Server** (`Ctrl+Alt+S` / `Cmd+,`).
 2. Check **Enable MCP Server** and click **Enable** on the confirmation dialog (default port `64342`).
@@ -49,9 +49,9 @@ Stop the app before the Copilot app starts editing, or let each Copilot agent us
 
 ## Step 1 — Build two features concurrently in the GitHub Copilot app
 
-In the **GitHub Copilot desktop app**, show concurrency by launching **two agent sessions back-to-back** on `legacy-java-modernize-demo` without waiting for the first one to finish (each runs in its own isolated git worktree):
+In the **GitHub Copilot desktop app**, show concurrency by launching **two agent sessions back-to-back** on `copilot-app-intellij-demo` without waiting for the first one to finish (each runs in its own isolated git worktree):
 
-1. Click **+ New**, confirm the repo is `legacy-java-modernize-demo`, and submit **Session 1** (the main feature you will bring into IntelliJ):
+1. Click **+ New**, confirm the repo is `copilot-app-intellij-demo`, and submit **Session 1** (the main feature you will bring into IntelliJ):
 
    ```
    Add a GET /api/items/restock-summary endpoint that returns the items where PricingCalculator.needsRestock(item) is true, along with itemCount and totalEstimatedRestockCost (calculated using PricingCalculator.estimatedRestockCost for each item), plus a Spring Boot test that verifies the endpoint returns HTTP 200 and a positive total.
@@ -73,7 +73,7 @@ Both sessions run simultaneously in separate worktrees (`roryp-restock-summary` 
 
 ## Step 2 — Test and profile in IntelliJ IDEA
 
-The GitHub Copilot app checks out each session's branch in a local git worktree (under `~/.copilot/repos/copilot-worktrees/legacy-java-modernize-demo/...`), so running `git checkout <branch>` in your main clone will fail with a worktree-lock error. Instead, **open Session 1's worktree folder (`roryp-restock-summary`) directly in IntelliJ IDEA** (choosing **This Window**).
+The GitHub Copilot app checks out each session's branch in a local git worktree (under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/...`), so running `git checkout <branch>` in your main clone will fail with a worktree-lock error. Instead, **open Session 1's worktree folder (`roryp-restock-summary`) directly in IntelliJ IDEA** (choosing **This Window**).
 
 1. **Run `ItemApiTest` once in IntelliJ.** Open `ItemApiTest.java` and click the green gutter icon to run it. This confirms the baseline tests pass **and** creates a saved `ItemApiTest` JUnit run configuration that Copilot's debugger tools can launch in Step 3.
 
@@ -133,11 +133,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v5` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v6` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v5
+git reset --hard better-together-v6
 ```
 
 The original Java 8 modernization starting point is still tagged `legacy-start` and is not used in this session.

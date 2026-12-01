@@ -46,12 +46,12 @@ All baseline tests pass, including [`ProfileDemoTest`](src/test/java/com/contoso
 
 ## Reset to the start
 
-The demo starting point is tagged `better-together-v2`. To throw away in-progress work and start again:
+The demo starting point is tagged `better-together-v3`. To throw away in-progress work and start again:
 
 ```bash
 ./reset-demo.sh
 ```
 
-On Windows, use `.eset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v2`, and removes untracked files.
+On Windows, use `.eset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v3`, and removes untracked files.
 
 The original Java 8 modernization starting point is still tagged `legacy-start` and is left untouched.

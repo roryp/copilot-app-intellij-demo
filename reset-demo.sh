@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 git checkout -q -f main
-git reset -q --hard better-together-v2
+git reset -q --hard better-together-v3
 git clean -q -fdx -e .idea/
 git worktree prune
-echo "Reset to better-together-v2: $(git log -1 --format='%h %s')"
+echo "Reset to better-together-v3: $(git log -1 --format='%h %s')"

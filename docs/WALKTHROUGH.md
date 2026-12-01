@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-start`) already builds and all tests pass. You will add one feature, test and profile it in IntelliJ, then let Copilot fix what turns up.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v2`) already builds and all tests pass. You will add one feature, test and profile it in IntelliJ, then let Copilot fix what turns up.
 
 **What you will learn**
 
@@ -10,13 +10,13 @@ A short, stage-ready walkthrough. The app on `main` (tag `better-together-start`
 
 ## Before you start
 
-Open [roryp/legacy-java-modernize-demo](https://github.com/roryp/legacy-java-modernize-demo) in the GitHub Copilot app **and** in IntelliJ IDEA (JDK 21 or later). If you want a clean reset first:
+Open [roryp/legacy-java-modernize-demo](https://github.com/roryp/legacy-java-modernize-demo) in the GitHub Copilot app **and** in IntelliJ IDEA Ultimate (JDK 21 or later, with the Java Profiler plugin enabled). If you want a clean reset first:
 
 ```bash
 ./reset-demo.sh
 ```
 
-On Windows, `.eset-demo.ps1`. Confirm the baseline is green:
+On Windows, run `.\reset-demo.ps1`. Confirm the baseline is green:
 
 ```bash
 ./mvnw test
@@ -28,29 +28,25 @@ Open http://localhost:8080. You should see eight Contoso Outdoor items. Point at
 - **Trail Mix 500g** (`CNT-MIX-500`) — quantity **20**, reorder level **20**
 - **Headlamp** (`CNT-LAMP-01`) — quantity **15**, reorder level **15**
 
-Stop the app before the Copilot app starts editing, or let it use a branch.
+Stop the app before the Copilot app starts editing, or let it use its own worktree branch.
 
 ---
 
 ## Step 1 — Build a feature in the GitHub Copilot app
 
-In the Copilot app, start a new agent task on this repo and paste:
+In the Copilot app, start a new agent task on this repo and paste this single-paragraph prompt (keeping it on one paragraph avoids accidental Enter submits):
 
 ```
-Add a GET /api/items/restock-summary endpoint that uses the existing PricingCalculator and InventoryStore.
-
-It should return every item that needs restocking, with sku, name, current quantity, reorder level, restock quantity, discounted unit price, and line restock cost, plus a total restock cost for the plan. Use PricingCalculator.summarize so the existing restock rules and supplier discounts stay in one place.
-
-Add a focused test for the new endpoint, keep GET /api/items/{sku} working, and open a pull request with the changes.
+Add a GET /api/items/restock-summary endpoint that uses the existing PricingCalculator and InventoryStore. It should return every item that needs restocking, with sku, name, current quantity, reorder level, restock quantity, discounted unit price, and line restock cost, plus a total restock cost for the plan. Use PricingCalculator.summarize so the existing restock rules and supplier discounts stay in one place. Add a focused test for the new endpoint, keep GET /api/items/{sku} working, and open a pull request with the changes.
 ```
 
-Wait for the agent to open the PR. You do not need to merge it yet.
+Wait for the agent to open the PR (about 2 minutes). You do not need to merge it yet.
 
 ---
 
 ## Step 2 — Test and profile in IntelliJ IDEA
 
-In IntelliJ, check out the PR branch (Git → Fetch, then checkout the Copilot branch, or *Get from VCS* on the PR).
+The GitHub Copilot app checks out its PR branch in a local git worktree (under `~/.copilot/repos/copilot-worktrees/...`), so running `git checkout <branch>` in your main clone will fail with a worktree-lock error. Instead, **open the Copilot app's worktree folder directly in IntelliJ** (or run `git fetch origin && git checkout --detach origin/<branch>` in your main clone).
 
 1. **Run the tests.** Right-click the project → Run 'All Tests' (or `./mvnw test`). The baseline tests should still pass. If the new endpoint test only covers items clearly below their reorder level, it will pass too.
 
@@ -65,29 +61,26 @@ In IntelliJ, check out the PR branch (Git → Fetch, then checkout the Copilot b
    | Trail Mix 500g | 20 | 20 | 20 | $7.64 | $152.80 |
    | Headlamp | 15 | 15 | 15 | $22.79 | $341.85 |
 
-3. **Profile the hotspot.** Right-click [`ProfileDemoTest`](../src/test/java/com/contoso/inventory/ProfileDemoTest.java) → **More Run/Debug → Profile 'ProfileDemoTest'**. In the CPU flame graph, `PricingCalculator.discountRate` (and `Pattern.compile` / `String.matches`) should be the tall bar: the supplier price book is re-parsed and every SKU regex is compiled on every lookup.
+3. **Profile the hotspot.** Right-click [`ProfileDemoTest`](../src/test/java/com/contoso/inventory/ProfileDemoTest.java) → **More Run/Debug → Profile 'ProfileDemoTest'**. In the CPU flame graph, `PricingCalculator.discountRate` (and `Pattern.compile` / `String.matches`) should be the tall bar: the supplier price book is re-parsed and every SKU regex is compiled on every lookup. *(Fallback if Profiler isn't available: a plain run of `ProfileDemoTest` takes ~1.8s before the fix and drops to ~0.2s after.)*
 
 ---
 
 ## Step 3 — Debug and fix with Copilot + IntelliJ's tools
 
-In IntelliJ's Copilot chat, paste:
+In IntelliJ's Copilot Chat (Agent mode), paste this single-paragraph prompt. Choose **Allow all in this session** on the first tool/command prompt so you don't have to click through individual approvals on stage:
 
 ```
-The restock summary is wrong: Trail Mix 500g (CNT-MIX-500, qty 20, reorder 20) and Headlamp (CNT-LAMP-01, qty 15, reorder 15) are missing. The rule is that an item needs restocking when quantity is at or below its reorder level, and PricingCalculator's Javadoc already says that.
-
-ProfileDemoTest also shows a CPU hotspot in PricingCalculator.discountRate: it re-parses the supplier price book and compiles every SKU regex on every call.
-
-Use IntelliJ's built-in tools (run tests, inspect code, debugger) to find the root cause. Fix both the restock check and the discount-lookup hotspot, add a regression test for quantity == reorderLevel, then run the tests and confirm they all pass.
+The restock summary is wrong: Trail Mix 500g (CNT-MIX-500, qty 20, reorder 20) and Headlamp (CNT-LAMP-01, qty 15, reorder 15) are missing. The rule is that an item needs restocking when quantity is at or below its reorder level, and PricingCalculator's Javadoc already says that. ProfileDemoTest also shows a CPU hotspot in PricingCalculator.discountRate: it re-parses the supplier price book and compiles every SKU regex on every call. Use IntelliJ's built-in tools (run tests, inspect code, debugger) to find the root cause. Fix both the restock check and the discount-lookup hotspot, add a regression test for quantity == reorderLevel, then run the tests and confirm they all pass.
 ```
 
 What you should see after the fix:
 
+- Copilot sets breakpoints, runs the debugger, and evaluates expressions via IntelliJ's built-in tools
 - `needsRestock` uses `<=` instead of `<`
 - The discount table is parsed and compiled once (for example in a constructor or a static lookup) and reused
 - A new test covers an item whose quantity equals its reorder level (Trail Mix or Headlamp)
 - `GET /api/items/restock-summary` now returns **six** items and a total of **$3606.27**
-- Re-profiling `ProfileDemoTest` should show `discountRate` no longer dominating the flame graph
+- Re-profiling `ProfileDemoTest` shows `discountRate` no longer dominating the flame graph (and runtime drops ~9x)
 
 Commit the fix, push the branch, then review and merge the PR in the Copilot app.
 
@@ -101,11 +94,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, `.eset-demo.ps1`. This is a hard reset to the `better-together-start` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v2` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-start
+git reset --hard better-together-v2
 ```
 
 The original Java 8 modernization starting point is still tagged `legacy-start` and is not used in this session.

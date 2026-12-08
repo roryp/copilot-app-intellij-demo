@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v8`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v9`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -126,11 +126,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v8` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v9` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v8
+git reset --hard better-together-v9
 ```
 
 The original Java 8 modernization starting point is still tagged `legacy-start` and is not used in this session.

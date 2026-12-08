@@ -38,6 +38,7 @@ Eight Contoso Outdoor items, each with an id, SKU, name, category, quantity, reo
 |---|---|
 | `GET /api/items` | List the catalog |
 | `GET /api/items/{sku}` | Look up one item |
+| `GET /api/items/restock-summary` | Items needing restock, their `itemCount`, and `totalRestockCost` |
 | `GET /api/version` | Java and Spring Boot versions |
 
 [`PricingCalculator`](src/main/java/com/contoso/inventory/service/PricingCalculator.java) is the helper you will use in the demo. It knows whether an item needs restocking, how many units to order (up to twice the reorder level), and the discounted restock cost from the supplier price book. [`src/http/api.http`](src/http/api.http) is an IntelliJ HTTP Client file for exercising the API.

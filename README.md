@@ -2,7 +2,7 @@
 
 A small stock-and-restock service for Contoso Outdoor stores. It is the starting point for the session **Better Together: The GitHub Copilot App and IntelliJ IDEA**.
 
-> See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app. We build a feature with the Copilot app, then bring it into IntelliJ to test and profile it. When a bug turns up, watch Copilot use IntelliJ's own MCP tools to track it down and fix it.
+> See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app. We build a feature with the Copilot app, then bring it into IntelliJ to test and profile it. When a bug turns up, watch Copilot drive IntelliJ's own debugger to track it down and fix it.
 
 **You will learn**
 
@@ -46,12 +46,12 @@ All baseline tests pass, including [`ProfileDemoTest`](src/test/java/com/contoso
 
 ## Reset to the start
 
-The demo starting point is tagged `better-together-v7`. To throw away in-progress work and start again:
+The demo starting point is tagged `better-together-v8`. To throw away in-progress work and start again:
 
 ```bash
 ./reset-demo.sh
 ```
 
-On Windows, use `.\reset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v7`, and removes untracked files.
+On Windows, use `.\reset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v8`, and removes untracked files.
 
 The original Java 8 modernization starting point is still tagged `legacy-start` and is left untouched.

@@ -1,7 +1,7 @@
 # Puts the repo back to the Better Together demo starting point.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-$tag = 'better-together-v10'
+$tag = 'better-together-v11'
 
 # PowerShell does not stop when a native command fails, so check each git exit code:
 # if checking out main fails, the reset and clean must not run on another branch.

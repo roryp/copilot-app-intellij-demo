@@ -2,7 +2,7 @@
 # Puts the repo back to the Better Together demo starting point.
 set -euo pipefail
 cd "$(dirname "$0")"
-TAG=better-together-v10
+TAG=better-together-v11
 
 git checkout -q -f main
 git reset -q --hard "$TAG"

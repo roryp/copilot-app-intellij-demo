@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v10`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v11`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -90,9 +90,9 @@ The GitHub Copilot app checks out each session's branch in a local git worktree 
    | Trail Mix 500g | 20 | 20 | 20 | $7.64 | $152.80 |
    | Headlamp | 15 | 15 | 15 | $22.79 | $341.85 |
 
-3. **Profile the hotspot.** Right-click [`ProfileDemoTest`](../src/test/java/com/contoso/inventory/ProfileDemoTest.java) → **More Run/Debug → Profile 'ProfileDemoTest'**. In the CPU flame graph, `PricingCalculator.discountRate` (and `Pattern.compile` / `String.matches`) is the tall bar: the supplier price book is re-parsed and every SKU regex is compiled on every lookup. *(Fallback if Profiler isn't available: a plain run of `ProfileDemoTest` takes ~1.2–3.8s before the fix and drops to ~0.16–0.19s after.)*
+3. **Profile the hotspot.** Click the green run icon next to `class` [`ProfileDemoTest`](../src/test/java/com/contoso/inventory/ProfileDemoTest.java) (or right-click it → **More Run/Debug**) → **Profile 'ProfileDemoTest' with 'IntelliJ Profiler'**. When the run finishes, click **Show Results**. In the CPU flame graph, `PricingCalculator.discountRate` (with `String.matches` and `String.split` on top of it) is the widest bar: the supplier price book is re-parsed and every SKU regex is compiled on every lookup. *(Fallback if Profiler isn't available: a plain run of `ProfileDemoTest` takes ~1.2–3.8s before the fix and drops to ~0.16–0.19s after.)*
 
-![ProfileDemoTest baseline run in IntelliJ IDEA before the fix](images/04-intellij-step2-baseline.png)
+![IntelliJ Profiler flame graph for ProfileDemoTest, with PricingCalculator.discountRate as the widest bar](images/09-intellij-profiler-flame-graph.png)
 
 ---
 
@@ -141,11 +141,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v10` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v11` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v10
+git reset --hard better-together-v11
 ```
 
 The scripts then also clean up after a rehearsal, so a second run does not collide with the first one. They remove this repo's GitHub Copilot app worktrees (only those under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`, or `%USERPROFILE%\.copilot\repos\copilot-worktrees\copilot-app-intellij-demo\` on Windows) with `git worktree remove --force`, run `git worktree prune`, and delete the local branches `roryp-restock-summary*` and `roryp-item-search*`. They print what they removed. Any uncommitted work in those worktrees is lost.

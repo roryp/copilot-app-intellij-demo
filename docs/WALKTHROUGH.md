@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v11`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v12`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -90,7 +90,7 @@ The GitHub Copilot app checks out each session's branch in a local git worktree 
    | Trail Mix 500g | 20 | 20 | 20 | $7.64 | $152.80 |
    | Headlamp | 15 | 15 | 15 | $22.79 | $341.85 |
 
-3. **Profile the hotspot.** Click the green run icon next to `class` [`ProfileDemoTest`](../src/test/java/com/contoso/inventory/ProfileDemoTest.java) (or right-click it → **More Run/Debug**) → **Profile 'ProfileDemoTest' with 'IntelliJ Profiler'**. When the run finishes, click **Show Results**. In the CPU flame graph, `PricingCalculator.discountRate` (with `String.matches` and `String.split` on top of it) is the widest bar: the supplier price book is re-parsed and every SKU regex is compiled on every lookup. *(Fallback if Profiler isn't available: a plain run of `ProfileDemoTest` takes ~1.2–3.8s before the fix and drops to ~0.16–0.19s after.)*
+3. **Profile the hotspot.** Click the green run icon next to `class` [`ProfileDemoTest`](../src/test/java/com/contoso/inventory/ProfileDemoTest.java) (or right-click it → **More Run/Debug**) → **Profile 'ProfileDemoTest' with 'IntelliJ Profiler'**. When the run finishes, click **Show Results**. In the CPU flame graph, `PricingCalculator.discountRate` (with `String.matches` and `String.split` on top of it) is the widest bar: the supplier price book is re-parsed and every SKU regex is compiled on every lookup. *(Fallback if Profiler isn't available: a plain run of `ProfileDemoTest` takes ~1.2–3.8s before the fix and drops to ~0.16–0.28s after.)*
 
 ![IntelliJ Profiler flame graph for ProfileDemoTest, with PricingCalculator.discountRate as the widest bar](images/09-intellij-profiler-flame-graph.png)
 
@@ -98,34 +98,40 @@ The GitHub Copilot app checks out each session's branch in a local git worktree 
 
 ## Step 3 — Debug and fix live in IntelliJ IDEA with Copilot and IntelliJ's debugger
 
-Stay inside **IntelliJ IDEA**, in the project you opened in Step 2 (the Session 1 worktree folder). Open IntelliJ's own **GitHub Copilot Chat**, switch it to **Agent** mode, and paste this single-paragraph prompt. Use IntelliJ's chat, not a session in the GitHub Copilot desktop app: the debugger tools are only available in IntelliJ's Copilot Chat.
+Stay inside **IntelliJ IDEA**, in the project you opened in Step 2 (the Session 1 worktree folder). Open IntelliJ's own **GitHub Copilot Chat**, switch it to **Agent** mode, and pick the model **Copilot Fusion · Standard**. That is the lowest reasoning level IntelliJ's model picker offers: it lists only Copilot Fusion with **Standard**, **High** or **Max**, with no Low level and no smaller model. Then paste this single-paragraph prompt. Use IntelliJ's chat, not a session in the GitHub Copilot desktop app: the debugger tools are only available in IntelliJ's Copilot Chat.
 
 ```
-Use IntelliJ IDEA's built-in debugger tools to debug two issues: first, GET /api/items/restock-summary returns only 4 items ($3,111.62) and skips Trail Mix 500g (qty 20, reorderLevel 20) and Headlamp (qty 15, reorderLevel 15) - set a breakpoint in PricingCalculator.needsRestock, start a debug session on ItemApiTest, inspect the runtime values, and fix the bug; second, PricingCalculator.discountRate is slow under load in ProfileDemoTest - fix the performance hotspot too. Add a regression test for boundary items where quantity == reorderLevel, run all tests to confirm they pass, and list which IntelliJ debugger tools you used along with before and after results.
+Use IntelliJ IDEA's debugger tools to find why GET /api/items/restock-summary skips Trail Mix 500g (qty 20, reorderLevel 20): set one breakpoint in PricingCalculator.needsRestock with the condition item.sku().equals("CNT-MIX-500"), debug the ItemApiTest run configuration, and when it pauses evaluate item.quantity() < item.reorderLevel() and item.quantity() <= item.reorderLevel(), then stop debugging and remove the breakpoint. Fix needsRestock, and fix the slow PricingCalculator.discountRate by parsing the price book and compiling its patterns once. Add one regression test for quantity == reorderLevel, run all tests once, and finish with a short summary of the debugger tools you used and the before and after results.
 ```
 
-Click **Allow Once** or **Allow All** when prompted for debugger tool calls, and watch **IntelliJ IDEA's live Debugger** pause right on line 88 of `PricingCalculator.needsRestock` with `item = Trail Mix 500g (quantity=20, reorderLevel=20)`:
+Click **Allow Once** when Copilot asks to use a debugger tool (debugger tools offer only **Allow Once** or **Skip**), and watch **IntelliJ IDEA's live Debugger** pause right on line 88 of `PricingCalculator.needsRestock` with `item = Trail Mix 500g (quantity=20, reorderLevel=20)`:
 
-The approval prompts use friendly names (**Set Breakpoint**, **Start Debugging**, **Read Debug Session State**, **Read Stack Trace**, **Evaluate Expression**, **Resume**, **Step**, **Remove Breakpoint**, **Stop Debugging**). They map to these `ide_debug_*` tools:
+> **Presenter tip: add the breakpoint condition yourself.** The breakpoint tool has no condition parameter, so Copilot sets a plain breakpoint on line 88 and asks you to add the condition `item.sku().equals("CNT-MIX-500")` by hand. Right-click the breakpoint in the gutter, choose **Condition**, paste the condition, and confirm so Copilot can carry on.
+>
+> **Presenter tip: every Evaluate Expression needs its own Allow Once.** Copilot evaluates the two expressions several times (about six approvals in the test run), and each one waits for you. This was about 7 of the 14 minutes, so stay at the keyboard. If Copilot also asks to run a terminal command (for example `git status`), choose **Allow all commands in this Session** from the **Allow Once** dropdown.
 
-- `ide_debug_list_run_configs` & `ide_debug_set_breakpoint` — finds `ItemApiTest` and sets a breakpoint in `PricingCalculator.needsRestock`
-- `ide_debug_run` (Start Debugging), `ide_debug_session_state` (Read Debug Session State), & `ide_debug_stack_trace` (Read Stack Trace) — launches the live JVM debug session and pauses on each item
-- `ide_debug_evaluate` (Evaluate Expression) — evaluates `item.quantity() < item.reorderLevel()` (`false`) vs `<=` (`true`) on `CNT-MIX-500`
-- `ide_debug_resume` (Resume), `ide_debug_stop` (Stop Debugging), & `ide_debug_remove_breakpoint` (Remove Breakpoint) — steps through, stops the session, and cleans up the breakpoint
+The approval prompts use friendly names. The tools this prompt uses map to these `ide_debug_*` tools:
+
+- **Set Breakpoint** (`ide_debug_set_breakpoint`) — sets a breakpoint in `PricingCalculator.needsRestock`; you add the condition by hand
+- **Start Debugging** (`ide_debug_run`) — debugs the `ItemApiTest` run configuration and pauses on line 88 for `CNT-MIX-500`
+- **Evaluate Expression** (`ide_debug_evaluate`), about 6 times — evaluates `item.quantity() < item.reorderLevel()` (`false`) and `item.quantity() <= item.reorderLevel()` (`true`) on `CNT-MIX-500`
+- **Stop Debugging** (`ide_debug_stop`) and **Remove Breakpoint** (`ide_debug_remove_breakpoint`) — stop the session and clean up the breakpoint
+
+Copilot's own summary also lists the run-configuration lookup, the session state and the stack trace (`ide_debug_list_run_configs`, `ide_debug_session_state`, `ide_debug_stack_trace`). These read-only calls did not ask for approval in the test run.
 
 ![Copilot Agent inside IntelliJ IDEA paused live on PricingCalculator.needsRestock at CNT-MIX-500](images/05-intellij-copilot-debugger.png)
 
-> **Presenter note: timing.** On a lighter model this takes about 3–5 minutes, but it can take much longer depending on the model and the load. In a test run on **Copilot Fusion · High** it took about **28 minutes**, with a confirmation for every debugger tool call. For the live talk, play the **prerecorded video** of this step instead of running it live.
+> **Presenter note: timing.** With this trimmed prompt on **Copilot Fusion · Standard**, the step took about **14 minutes** and about **21 credits** in the test run. The original, longer prompt took about **28 minutes** on High or Standard (about 31 credits on Standard). Most of the time is you approving each debugger tool call, and it can take longer depending on the model and the load. For the live talk, still play the **prerecorded video** of this step instead of running it live.
 
 What you should see after the fix:
 
 - `needsRestock` uses `<=` instead of `<`
-- `discountRate` parses the supplier price book and compiles each SKU `Pattern` once (`PRICE_RULES`) instead of on every call
-- New boundary regression tests in `PricingCalculatorTest` cover `quantity == reorderLevel`, one above, and discount precedence
+- `discountRate` parses the supplier price book and compiles each SKU `Pattern` once (a static `PRICE_RULES` list) instead of on every call
+- One new regression test for `quantity == reorderLevel` (in the test run, `restockSummaryIncludesItemsExactlyAtReorderLevel` in `ItemApiTest`, expecting 6 items and $3,606.27)
 - `GET /api/items/restock-summary` now returns **6 items** and a total of **$3,606.27**
-- Re-running or re-profiling `ProfileDemoTest` drops runtime from **~1.23 s** down to **~0.16–0.19 s** (~7× faster), with all **14 tests passing**
+- Re-running `ProfileDemoTest` drops runtime from **~1.2–1.7 s** down to **~0.16–0.28 s**, with all **11 tests passing**
 
-Copilot may also go beyond this list: it can update the expectation in `ItemApiTest` (Session 1's test may pin the buggy **4 items / $3,111.62**, which becomes **6 items / $3,606.27**), and it can touch more than two files (in a test run it changed four: `PricingCalculator`, `PricingCalculatorTest`, `ItemApiTest` and a Javadoc in `ProfileDemoTest`). That is expected.
+In the test run Copilot changed **3 files**: `PricingCalculator.java`, `ItemApiTest.java` (the new test, which also replaces the old 4 items / $3,111.62 expectation with 6 items / $3,606.27) and a comment in `ProfileDemoTest.java`. The exact files and test count can vary from run to run, and Copilot's first test run may fail on its own wrong assertion before it fixes it. That is expected.
 
 ![Fixed PricingCalculator, Copilot summary, and fast ProfileDemoTest run in IntelliJ IDEA](images/06-intellij-after-fix.png)
 
@@ -141,11 +147,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v11` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v12` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v11
+git reset --hard better-together-v12
 ```
 
 The scripts then also clean up after a rehearsal, so a second run does not collide with the first one. They remove this repo's GitHub Copilot app worktrees (only those under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`, or `%USERPROFILE%\.copilot\repos\copilot-worktrees\copilot-app-intellij-demo\` on Windows) with `git worktree remove --force`, run `git worktree prune`, and delete the local branches `roryp-restock-summary*` and `roryp-item-search*`. They print what they removed. Any uncommitted work in those worktrees is lost.

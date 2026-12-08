@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v13`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v14`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -100,15 +100,17 @@ The GitHub Copilot app checks out each session's branch in a local git worktree 
 
 Stay inside **IntelliJ IDEA**, in the project you opened in Step 2 (the Session 1 worktree folder). Open IntelliJ's own **GitHub Copilot Chat**, switch it to **Agent** mode, and pick the model **Copilot Fusion · Standard**. That is the lowest reasoning level IntelliJ's model picker offers: it lists only Copilot Fusion with **Standard**, **High** or **Max**, with no Low level and no smaller model. Then paste this single-paragraph prompt. Use IntelliJ's chat, not a session in the GitHub Copilot desktop app: the debugger tools are only available in IntelliJ's Copilot Chat.
 
+> **Presenter tip: auto-approve the debugger tools.** The **Allow Once** dropdown has no session option for debugger tools, so turn on auto-approve before you paste the prompt: click the shield icon under the chat box (its tooltip reads **Permissions: Default Approvals**), choose **Bypass Approvals**, and confirm **Enable Bypass Approvals?** if it asks. Pick **Bypass Approvals**, not **Autopilot**: Autopilot tells Copilot you aren't available to answer, so it won't wait for you to add the breakpoint condition. To make it the default for new sessions, set **Settings → GitHub Copilot → Chat → Auto Approve → Default permissions for new agent sessions** to **Bypass Approvals**. If the picker says "This permission mode is disabled by your organization.", approve each call by hand instead. Bypass Approvals also runs terminal commands and file edits without asking, so switch back to **Default Approvals** (and reset the default) right after the demo.
+
 ```
 Use IntelliJ IDEA's debugger tools to find why GET /api/items/restock-summary skips Trail Mix 500g (qty 20, reorderLevel 20): set one breakpoint in PricingCalculator.needsRestock with the condition item.sku().equals("CNT-MIX-500"), debug the ItemApiTest run configuration, and when it pauses evaluate item.quantity() < item.reorderLevel() and item.quantity() <= item.reorderLevel(), then stop debugging and remove the breakpoint. Fix needsRestock, and fix the slow PricingCalculator.discountRate by parsing the price book and compiling its patterns once. Add one regression test for quantity == reorderLevel, run all tests once, and finish with a short summary of the debugger tools you used and the before and after results.
 ```
 
-Click **Allow Once** when Copilot asks to use a debugger tool (debugger tools offer only **Allow Once** or **Skip**), and watch **IntelliJ IDEA's live Debugger** pause right on line 88 of `PricingCalculator.needsRestock` with `item = Trail Mix 500g (quantity=20, reorderLevel=20)`:
+Unless you turned on **Bypass Approvals**, click **Allow Once** when Copilot asks to use a debugger tool (debugger tools offer only **Allow Once** or **Skip**). Watch **IntelliJ IDEA's live Debugger** pause right on line 88 of `PricingCalculator.needsRestock` with `item = Trail Mix 500g (quantity=20, reorderLevel=20)`:
 
 > **Presenter tip: add the breakpoint condition yourself.** The breakpoint tool has no condition parameter, so Copilot sets a plain breakpoint on line 88 and asks you to add the condition `item.sku().equals("CNT-MIX-500")` by hand. Right-click the breakpoint in the gutter, choose **Condition**, paste the condition, and confirm so Copilot can carry on.
 >
-> **Presenter tip: every Evaluate Expression needs its own Allow Once.** Copilot evaluates the two expressions several times (about six approvals in the test run), and each one waits for you. This was about 7 of the 14 minutes, so stay at the keyboard. If Copilot also asks to run a terminal command (for example `git status`), choose **Allow all commands in this Session** from the **Allow Once** dropdown.
+> **Presenter tip: with manual approvals, every Evaluate Expression needs its own Allow Once.** Copilot evaluates the two expressions several times (about six approvals in the test run), and each one waits for you. This was about 7 of the 14 minutes, so stay at the keyboard. **Bypass Approvals** (see the tip before the prompt) removes these pauses. If you approve by hand and Copilot also asks to run a terminal command (for example `git status`), choose **Allow All Commands in this Session** from the **Allow Once** dropdown.
 
 The approval prompts use friendly names. The tools this prompt uses map to these `ide_debug_*` tools:
 
@@ -121,7 +123,7 @@ Copilot's own summary also lists the run-configuration lookup, the session state
 
 ![Copilot Agent inside IntelliJ IDEA paused live on PricingCalculator.needsRestock at CNT-MIX-500](images/05-intellij-copilot-debugger.png)
 
-> **Presenter note: timing.** With this trimmed prompt on **Copilot Fusion · Standard**, the step took about **14 minutes** and about **21 credits** in the test run. The original, longer prompt took about **28 minutes** on High or Standard (about 31 credits on Standard). Most of the time is you approving each debugger tool call, and it can take longer depending on the model and the load. For the live talk, still play the **prerecorded video** of this step instead of running it live.
+> **Presenter note: timing.** With this trimmed prompt on **Copilot Fusion · Standard**, the step took about **14 minutes** with manual approvals and about **21 credits** in the test run. With **Bypass Approvals** on, it should take about **7 minutes** (an estimate, not yet timed), because about 7 of those 14 minutes were spent waiting for approvals. The original, longer prompt took about **28 minutes** on High or Standard (about 31 credits on Standard). It can take longer depending on the model and the load. For the live talk, still play the **prerecorded video** of this step instead of running it live.
 
 What you should see after the fix:
 
@@ -147,11 +149,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v13` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v14` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v13
+git reset --hard better-together-v14
 ```
 
 The scripts then also clean up after a rehearsal, so a second run does not collide with the first one. They remove this repo's GitHub Copilot app worktrees (only those under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`, or `%USERPROFILE%\.copilot\repos\copilot-worktrees\copilot-app-intellij-demo\` on Windows) with `git worktree remove --force`, run `git worktree prune`, and delete the local branches `roryp-restock-summary*` and `roryp-item-search*`. They print what they removed. Any uncommitted work in those worktrees is lost.

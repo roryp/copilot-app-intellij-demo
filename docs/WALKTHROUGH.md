@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v6`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ use IntelliJ's built-in tools (via MCP) to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v7`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ use IntelliJ's built-in tools (via MCP) to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -54,7 +54,7 @@ In the **GitHub Copilot desktop app**, show concurrency by launching **two agent
 1. Click **+ New**, confirm the repo is `copilot-app-intellij-demo`, and submit **Session 1** (the main feature you will bring into IntelliJ):
 
    ```
-   Add a GET /api/items/restock-summary endpoint that returns the items where PricingCalculator.needsRestock(item) is true, along with itemCount and totalEstimatedRestockCost (calculated using PricingCalculator.estimatedRestockCost for each item), plus a Spring Boot test that verifies the endpoint returns HTTP 200 and a positive total.
+   Add a GET /api/items/restock-summary endpoint that returns the items where PricingCalculator.needsRestock(item) is true, along with itemCount and totalRestockCost (calculated using PricingCalculator.restockCost for each item), plus a Spring Boot test in ItemApiTest that verifies the endpoint returns HTTP 200 and a positive total.
    ```
 
 2. Immediately click **+ New** again and submit **Session 2** in parallel while Session 1 is still running:
@@ -133,11 +133,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v6` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v7` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v6
+git reset --hard better-together-v7
 ```
 
 The original Java 8 modernization starting point is still tagged `legacy-start` and is not used in this session.

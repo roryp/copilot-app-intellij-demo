@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v12`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v13`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -131,7 +131,7 @@ What you should see after the fix:
 - `GET /api/items/restock-summary` now returns **6 items** and a total of **$3,606.27**
 - Re-running `ProfileDemoTest` drops runtime from **~1.2–1.7 s** down to **~0.16–0.28 s**, with all **11 tests passing**
 
-In the test run Copilot changed **3 files**: `PricingCalculator.java`, `ItemApiTest.java` (the new test, which also replaces the old 4 items / $3,111.62 expectation with 6 items / $3,606.27) and a comment in `ProfileDemoTest.java`. The exact files and test count can vary from run to run, and Copilot's first test run may fail on its own wrong assertion before it fixes it. That is expected.
+In the test run Copilot changed **3 files**: `PricingCalculator.java`, `ItemApiTest.java` (the new regression test) and a comment in `ProfileDemoTest.java`. If Session 1's test pinned the buggy **4 items / $3,111.62**, Copilot also updates it to **6 items / $3,606.27**. The exact files and test count can vary from run to run, and Copilot's first test run may fail on its own wrong assertion before it fixes it. That is expected.
 
 ![Fixed PricingCalculator, Copilot summary, and fast ProfileDemoTest run in IntelliJ IDEA](images/06-intellij-after-fix.png)
 
@@ -147,11 +147,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v12` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v13` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v12
+git reset --hard better-together-v13
 ```
 
 The scripts then also clean up after a rehearsal, so a second run does not collide with the first one. They remove this repo's GitHub Copilot app worktrees (only those under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`, or `%USERPROFILE%\.copilot\repos\copilot-worktrees\copilot-app-intellij-demo\` on Windows) with `git worktree remove --force`, run `git worktree prune`, and delete the local branches `roryp-restock-summary*` and `roryp-item-search*`. They print what they removed. Any uncommitted work in those worktrees is lost.

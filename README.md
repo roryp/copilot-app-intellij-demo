@@ -37,6 +37,7 @@ Eight Contoso Outdoor items, each with an id, SKU, name, category, quantity, reo
 | Call | What it does |
 |---|---|
 | `GET /api/items` | List the catalog |
+| `GET /api/items/restock-summary` | Items needing restock, item count, and total discounted restock cost |
 | `GET /api/items/{sku}` | Look up one item |
 | `GET /api/version` | Java and Spring Boot versions |
 

@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v18`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v19`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -12,7 +12,7 @@ A short, stage-ready walkthrough. The app on `main` (tag `better-together-v18`) 
 
 ### 1. Open the repo in IntelliJ IDEA
 
-Open [roryp/copilot-app-intellij-demo](https://github.com/roryp/copilot-app-intellij-demo) in **IntelliJ IDEA Ultimate** 2026.3 (JDK 21 or later) with an up-to-date **GitHub Copilot** plugin. Copilot's **Agent** mode comes with built-in debugger tools (`ide_debug_*`) that drive IntelliJ IDEA's own debugger, so there is nothing else to set up.
+Open [roryp/copilot-app-intellij-demo](https://github.com/roryp/copilot-app-intellij-demo) in **IntelliJ IDEA Ultimate** 2026.3 (JDK 21 or later) with an up-to-date **GitHub Copilot** plugin. Copilot's **Agent** mode comes with built-in debugger tools (`ide_debug_*`) that drive IntelliJ IDEA's own debugger, so there is nothing else to set up for them. Sign IntelliJ IDEA in to GitHub (**Settings → Version Control → GitHub**), so it shows Session 1's pull request in Step 2 and can push the fix in Step 3 without a sign-in prompt.
 
 ### 2. Verify the clean baseline
 
@@ -74,7 +74,7 @@ Both sessions run simultaneously, each in its own git worktree, and finish in ~1
 
 ## Step 2 — Test and profile in IntelliJ IDEA
 
-The GitHub Copilot app checks out each session's branch in a local git worktree (under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/...`), so running `git checkout <branch>` in your main clone will fail with a worktree-lock error. Instead, **open the worktree straight from Session 1**: in the session's header, select the arrow beside the IntelliJ IDEA icon, then **IntelliJ IDEA** under **Open in...**. The worktree opens in a new IntelliJ IDEA window, and its branch widget shows Session 1's branch (for example `roryp-restock-summary-endpoint`). When IntelliJ is signed in to GitHub, the pull request shows in front of it (for example **#12 on roryp-restock-summary-endpoint**). If **Open in...** doesn't list IntelliJ IDEA (as on Linux), select **File → Open** in IntelliJ IDEA, open the worktree folder, and choose **New Window** if asked: the session's **Worktree ready** line shows its name. You will use this same window in Step 3.
+The GitHub Copilot app checks out each session's branch in a local git worktree (under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/...`), so running `git checkout <branch>` in your main clone will fail with a worktree-lock error. Instead, **open the worktree straight from Session 1**: in the session's header, select the arrow beside the IntelliJ IDEA icon, then **IntelliJ IDEA** under **Open in...**. The worktree opens in a new IntelliJ IDEA window, and its branch widget shows the pull request and Session 1's branch (for example **#12 on roryp-restock-summary-endpoint**). If **Open in...** doesn't list IntelliJ IDEA (as on Linux), select **File → Open** in IntelliJ IDEA, open the worktree folder, and choose **New Window** if asked: the session's **Worktree ready** line shows its name. You will use this same window in Step 3.
 
 1. **Run `ItemApiTest` once in IntelliJ.** Open `ItemApiTest.java` and click the green gutter icon to run it (the icon itself: a click on the line number beside it sets a breakpoint). This confirms the baseline tests pass **and** creates a saved `ItemApiTest` JUnit run configuration that Copilot's debugger tools can launch in Step 3.
 
@@ -125,7 +125,7 @@ Copilot's own summary can also list the session state, the stack trace and the r
 
 *Captured in an earlier run with manual approvals, so an **Allow Once** card is showing.*
 
-> **Presenter note: timing.** With this prompt, **Bypass Approvals** and **Copilot Fusion · Standard**, the step took about **2 minutes** and **19 to 27 credits** in the test runs. It can take longer depending on the model and the load. For a live talk, a **prerecorded video** of this step is the safe option.
+> **Presenter note: timing.** With this prompt, **Bypass Approvals** and **Copilot Fusion · Standard**, the step took about **2–3 minutes** and **19 to 31 credits** in the test runs. It can take longer depending on the model and the load. For a live talk, a **prerecorded video** of this step is the safe option.
 
 What you should see after the fix:
 
@@ -155,11 +155,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v18` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v19` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v18
+git reset --hard better-together-v19
 ```
 
 Untracked and ignored files are removed too, except `.idea/` and your local `scripts/` folder.

@@ -15,8 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Throughput test for the IntelliJ Profiler.
  * <p>
  * In IntelliJ: right-click this class → More Run/Debug → Profile 'ProfileDemoTest'.
- * The flame graph should highlight {@code PricingCalculator.discountRate}
- * (it re-parses the supplier price book and compiles a regex for every SKU on every call).
+ * The supplier price book and its compiled patterns are reused across calls to
+ * {@code PricingCalculator.discountRate}; compare lookup throughput in the flame graph.
  */
 class ProfileDemoTest {
 

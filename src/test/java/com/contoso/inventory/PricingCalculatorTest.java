@@ -25,6 +25,19 @@ class PricingCalculatorTest {
     }
 
     @Test
+    void itemExactlyAtReorderLevelNeedsRestock() {
+        Item mix = item("CNT-MIX-500", 20, 20, "8.99");
+
+        assertThat(calculator.needsRestock(mix)).isTrue();
+        assertThat(calculator.restockQuantity(mix)).isEqualTo(20);
+        assertThat(calculator.discountedUnitPrice(mix)).isEqualByComparingTo("7.64");
+        assertThat(calculator.restockCost(mix)).isEqualByComparingTo("152.80");
+        RestockPlan plan = calculator.summarize(List.of(mix));
+        assertThat(plan.items()).extracting("sku").containsExactly("CNT-MIX-500");
+        assertThat(plan.totalRestockCost()).isEqualByComparingTo("152.80");
+    }
+
+    @Test
     void itemClearlyAboveReorderLevelDoesNotNeedRestock() {
         Item bag = item("CNT-BAG-04", 12, 6, "89.50");
 

@@ -50,6 +50,17 @@ class ItemApiTest {
     }
 
     @Test
+    void restockSummaryIncludesItemExactlyAtReorderLevel() throws Exception {
+        mvc.perform(get("/api/items/restock-summary"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.sku == 'CNT-MIX-500')].quantity", contains(20)))
+                .andExpect(jsonPath("$.items[?(@.sku == 'CNT-MIX-500')].reorderLevel", contains(20)))
+                .andExpect(jsonPath("$.items[?(@.sku == 'CNT-MIX-500')].unitPrice", contains(8.99)))
+                .andExpect(jsonPath("$.itemCount").value(6))
+                .andExpect(jsonPath("$.totalRestockCost").value(3606.27));
+    }
+
+    @Test
     void listsAllSeedItems() throws Exception {
         mvc.perform(get("/api/items"))
                 .andExpect(status().isOk())

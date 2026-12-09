@@ -10,7 +10,7 @@ A small stock-and-restock service for Contoso Outdoor stores. It is the starting
 - Test and profile your code in IntelliJ IDEA
 - Let Copilot debug with IntelliJ's tools
 
-The app is deliberately small: Java 21, Spring Boot 4.2, and an in-memory inventory (no database to install). The end-to-end speaker walkthrough is in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md). To follow it you also add the repo to the GitHub Copilot desktop app as a project (see *Before you start* in the walkthrough).
+The app is deliberately small: Java 21, Spring Boot 4.2, and an in-memory inventory (no database to install). The end-to-end speaker walkthrough is in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md). To follow it you also add the repo to the GitHub Copilot desktop app (see *Before you start* in the walkthrough).
 
 ## Quick start
 
@@ -46,14 +46,14 @@ All baseline tests pass, including [`ProfileDemoTest`](src/test/java/com/contoso
 
 ## Reset to the start
 
-The demo starting point is tagged `better-together-v15`. To throw away in-progress work and start again:
+The demo starting point is tagged `better-together-v16`. To throw away in-progress work and start again:
 
 ```bash
 ./reset-demo.sh
 ```
 
-On Windows, use `.\reset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v15`, and removes untracked and ignored files, except `.idea/` and your local `scripts/` folder.
+On Windows, use `.\reset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v16`, and removes untracked and ignored files, except `.idea/` and your local `scripts/` folder.
 
-After the hard reset, the scripts also remove this repo's GitHub Copilot app worktrees (only under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`) and the local branches `roryp-restock-summary*` and `roryp-item-search*`, and print what they removed. Remote branches and open pull requests are not touched: close them in GitHub.
+After the hard reset, the scripts also clean up this repo's GitHub Copilot app worktrees, under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`. They remove the demo sessions' worktrees (branch names containing `-restock-summary` or `-item-search`) even if they have uncommitted changes, and any other worktree there that holds nothing: no changes and no commits that `main` doesn't have. Worktrees with other work in them are kept. The scripts then delete the local `*-restock-summary*` and `*-item-search*` branches and print what they did. Remote branches and open pull requests are not touched: close them in GitHub.
 
 The original Java 8 modernization starting point is still tagged `legacy-start` and is left untouched.

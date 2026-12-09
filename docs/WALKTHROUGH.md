@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v15`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v16`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -40,12 +40,11 @@ Stop the app before the Copilot app starts editing, or let each Copilot agent us
 
 ### 3. Add the repo to the GitHub Copilot app (one time)
 
-Skip this if `copilot-app-intellij-demo` is already listed under **Projects** in the **GitHub Copilot desktop app**.
+Skip this if `copilot-app-intellij-demo` is already in the repository list of the **GitHub Copilot desktop app**.
 
-1. Click **+** next to **Projects**.
-2. Choose **Start with one or more repositories**, then **Browse local folders and repositories...**.
-3. Pick your local clone of `copilot-app-intellij-demo` and click **Continue**. The app answers that `copilot-app-intellij-demo` is ready and lists it under **Projects**.
-4. If the app asks **Trust this repository?** (it can appear again the first time a session starts in a new worktree), trust it.
+1. Select **+ New**.
+2. Select the workspace chip under the prompt box, then **Add local folder or repository**, and choose your local clone of `copilot-app-intellij-demo`.
+3. If the app asks **Trust this repository?** (it can appear again the first time a session starts in a new worktree), trust it.
 
 ---
 
@@ -53,13 +52,13 @@ Skip this if `copilot-app-intellij-demo` is already listed under **Projects** in
 
 In the **GitHub Copilot desktop app**, show concurrency by launching **two agent sessions back-to-back** on `copilot-app-intellij-demo` without waiting for the first one to finish (each runs in its own isolated git worktree):
 
-1. Click **+ New** and check that the repo picker shows `copilot-app-intellij-demo` before you submit. It defaults to the last repo you used (for example an older copy such as `legacy-java-modernize-demo`), so a prompt can land in the wrong repo. Then submit **Session 1** (the main feature you will bring into IntelliJ):
+1. Select **+ New** and check that the chips under the prompt box read `copilot-app-intellij-demo` and **Worktree main** before you submit. The workspace chip starts on the last workspace you used (for example an older copy such as `legacy-java-modernize-demo`), so if it shows another one, select it and choose `copilot-app-intellij-demo`. Then submit **Session 1** (the main feature you will bring into IntelliJ):
 
    ```
    Add a GET /api/items/restock-summary endpoint that returns the items where PricingCalculator.needsRestock(item) is true, along with itemCount and totalRestockCost (calculated using PricingCalculator.restockCost for each item), plus a Spring Boot test in ItemApiTest that verifies the endpoint returns HTTP 200 and a positive total.
    ```
 
-2. Immediately click **+ New** again, check the repo picker shows `copilot-app-intellij-demo` again, and submit **Session 2** in parallel while Session 1 is still running:
+2. Immediately select **+ New** again, check that the workspace chip still reads `copilot-app-intellij-demo`, and submit **Session 2** in parallel while Session 1 is still running:
 
    ```
    Add a GET /api/items/search?q= endpoint that does a case-insensitive substring search across SKU, name, and category and returns matching items sorted by SKU, plus a focused Spring Boot test.
@@ -75,13 +74,13 @@ Both sessions run simultaneously, each in its own git worktree, and finish in ~1
 
 ## Step 2 — Test and profile in IntelliJ IDEA
 
-The GitHub Copilot app checks out each session's branch in a local git worktree (under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/...`), so running `git checkout <branch>` in your main clone will fail with a worktree-lock error. Instead, **open Session 1's worktree folder directly in IntelliJ IDEA** (choosing **This Window**). The folder has a random name (for example `roryp-congenial-happiness`; its branch is `roryp-restock-summary`), so copy its path from Session 1 in the Copilot app. You will use this same IntelliJ project in Step 3.
+The GitHub Copilot app checks out each session's branch in a local git worktree (under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/...`), so running `git checkout <branch>` in your main clone will fail with a worktree-lock error. Instead, **open the worktree straight from Session 1**: in the session's header, select the arrow beside the IntelliJ IDEA icon, then **IntelliJ IDEA** under **Open in...**. The worktree opens in a new IntelliJ IDEA window, and its branch widget shows the pull request and Session 1's branch (for example **#12 on roryp-restock-summary-endpoint**). You will use this same window in Step 3.
 
 1. **Run `ItemApiTest` once in IntelliJ.** Open `ItemApiTest.java` and click the green gutter icon to run it. This confirms the baseline tests pass **and** creates a saved `ItemApiTest` JUnit run configuration that Copilot's debugger tools can launch in Step 3.
 
 2. **Call the new endpoint.** Start the app in IntelliJ and run the *Restock summary* request in [`src/http/api.http`](../src/http/api.http) (or `curl http://localhost:8080/api/items/restock-summary`).
 
-   You should see **four** items (Trail Tent, Camp Stove, Trekking Poles, Energy Bar 12-pk) and a total of **$3,111.62**.
+   You should see **four** items (Trail Tent, Camp Stove, Trekking Poles, Energy Bar 12-pk) and a total of **$3,111.62**. In IntelliJ's **Services** tool window the response opens at its end, so scroll up to see the items.
 
    **Trail Mix 500g and Headlamp are missing.** Both are exactly at their reorder level, and `PricingCalculator.needsRestock` Javadoc says an item needs restocking when quantity is *at or below* its reorder level. They should be on the plan:
 
@@ -98,46 +97,53 @@ The GitHub Copilot app checks out each session's branch in a local git worktree 
 
 ## Step 3 — Debug and fix live in IntelliJ IDEA with Copilot and IntelliJ's debugger
 
-Stay inside **IntelliJ IDEA**, in the project you opened in Step 2 (the Session 1 worktree folder). Open IntelliJ's own **GitHub Copilot Chat**, switch it to **Agent** mode, and pick the model **Copilot Fusion · Standard**. That is the lowest reasoning level IntelliJ's model picker offers: it lists only Copilot Fusion with **Standard**, **High** or **Max**, with no Low level and no smaller model. Then paste this single-paragraph prompt. Use IntelliJ's chat, not a session in the GitHub Copilot desktop app: the debugger tools are only available in IntelliJ's Copilot Chat.
+Stay inside **IntelliJ IDEA**, in the window you opened in Step 2 (Session 1's worktree), with the app still running. Use IntelliJ's own **GitHub Copilot Chat**, not a session in the GitHub Copilot desktop app: the debugger tools are only available in IntelliJ's Copilot Chat.
 
-> **Presenter tip: auto-approve the debugger tools.** The **Allow Once** dropdown has no session option for debugger tools, so turn on auto-approve before you paste the prompt: click the shield icon under the chat box (its tooltip reads **Permissions: Default Approvals**), choose **Bypass Approvals**, and confirm **Enable Bypass Approvals?** if it asks. Pick **Bypass Approvals**, not **Autopilot**: Autopilot tells Copilot you aren't available to answer, so it won't wait for you to add the breakpoint condition. To make it the default for new sessions, set **Settings → GitHub Copilot → Chat → Auto Approve → Default permissions for new agent sessions** to **Bypass Approvals**. If the picker says "This permission mode is disabled by your organization.", approve each call by hand instead. Bypass Approvals also runs terminal commands and file edits without asking, so switch back to **Default Approvals** (and reset the default) right after the demo.
+1. **Turn on auto-approve.** Set **Settings → GitHub Copilot → Chat → Auto Approve → Default permissions for new agent sessions** to **Bypass Approvals**, so Copilot runs the debugger tools without stopping for an approval each time.
+2. **Start a new chat.** Open the **GitHub Copilot Chat** tool window, point at its **Chat** tab bar, and select **+ New Chat** when it appears. Check that the mode picker reads **Agent** and that a warning triangle under the chat box shows Bypass Approvals is on. Set the model to **Copilot Fusion · Standard**, because a new chat can start on **High**. Standard is the lowest reasoning level IntelliJ's model picker offers: it lists only Copilot Fusion with **Standard**, **High** or **Max**, with no Low level and no smaller model.
+3. **Paste this single-paragraph prompt** and send it:
 
-```
-Use IntelliJ IDEA's debugger tools to find why GET /api/items/restock-summary skips Trail Mix 500g (qty 20, reorderLevel 20): set one breakpoint in PricingCalculator.needsRestock with the condition item.sku().equals("CNT-MIX-500"), debug the ItemApiTest run configuration, and when it pauses evaluate item.quantity() < item.reorderLevel() and item.quantity() <= item.reorderLevel(), then stop debugging and remove the breakpoint. Fix needsRestock, and fix the slow PricingCalculator.discountRate by parsing the price book and compiling its patterns once. Add one regression test for quantity == reorderLevel, run all tests once, and finish with a short summary of the debugger tools you used and the before and after results.
-```
+   ```
+   Use IntelliJ IDEA's debugger tools to find why GET /api/items/restock-summary skips Trail Mix 500g (qty 20, reorderLevel 20): set one breakpoint on the return line of PricingCalculator.needsRestock and debug the ItemApiTest run configuration. Each time it pauses, evaluate item.sku() and resume until it is CNT-MIX-500, then evaluate item.quantity() < item.reorderLevel() and item.quantity() <= item.reorderLevel(), stop debugging and remove the breakpoint. Fix needsRestock, and fix the slow PricingCalculator.discountRate by parsing the price book and compiling its patterns once. Add one regression test for quantity == reorderLevel, run all tests once, and finish with a short summary of the debugger tools you used and the before and after results.
+   ```
 
-Unless you turned on **Bypass Approvals**, click **Allow Once** when Copilot asks to use a debugger tool (debugger tools offer only **Allow Once** or **Skip**). Watch **IntelliJ IDEA's live Debugger** pause right on line 88 of `PricingCalculator.needsRestock` with `item = Trail Mix 500g (quantity=20, reorderLevel=20)`:
+> **Presenter tip: approvals.** Bypass Approvals also runs terminal commands and file edits without asking, so set the default back to **Default Approvals** right after the demo. If the picker says "This permission mode is disabled by your organization.", approve each call by hand instead: debugger tools offer only **Allow Once** or **Skip**, and if Copilot asks to run a terminal command, choose **Allow All Commands in this Session** from the **Allow Once** dropdown.
 
-> **Presenter tip: add the breakpoint condition yourself.** The breakpoint tool has no condition parameter, so Copilot sets a plain breakpoint on line 88 and asks you to add the condition `item.sku().equals("CNT-MIX-500")` by hand. Right-click the breakpoint in the gutter, choose **Condition**, paste the condition, and confirm so Copilot can carry on.
->
-> **Presenter tip: with manual approvals, every Evaluate Expression needs its own Allow Once.** Copilot evaluates the two expressions several times (about six approvals in the test run), and each one waits for you. This was about 7 of the 14 minutes, so stay at the keyboard. **Bypass Approvals** (see the tip before the prompt) removes these pauses. If you approve by hand and Copilot also asks to run a terminal command (for example `git status`), choose **Allow All Commands in this Session** from the **Allow Once** dropdown.
+Watch **IntelliJ IDEA's live debugger**. Copilot sets a breakpoint on line 88, the return line of `PricingCalculator.needsRestock`, and debugs `ItemApiTest`. The debugger pauses on several items in turn: at each pause Copilot evaluates `item.sku()` and resumes, until it reaches `CNT-MIX-500`. There IntelliJ shows the live values inline (`item: "Item[id=4, sku=CNT-MIX-500, ...`, and `= false` beside the comparison), and Copilot evaluates both comparisons: `item.quantity() < item.reorderLevel()` is `false`, but `item.quantity() <= item.reorderLevel()` is `true`. Each pause lasts only a few seconds.
 
-The approval prompts use friendly names. The tools this prompt uses map to these `ide_debug_*` tools:
+In the chat, the calls fold into a row that ends in **other steps**: expand it to see each call. Copilot's message after it reports the two results. These are the `ide_debug_*` tools the prompt uses:
 
-- **Set Breakpoint** (`ide_debug_set_breakpoint`) — sets a breakpoint in `PricingCalculator.needsRestock`; you add the condition by hand
-- **Start Debugging** (`ide_debug_run`) — debugs the `ItemApiTest` run configuration and pauses on line 88 for `CNT-MIX-500`
-- **Evaluate Expression** (`ide_debug_evaluate`), about 6 times — evaluates `item.quantity() < item.reorderLevel()` (`false`) and `item.quantity() <= item.reorderLevel()` (`true`) on `CNT-MIX-500`
+- **Set Breakpoint** (`ide_debug_set_breakpoint`) — sets a breakpoint on the return line of `PricingCalculator.needsRestock`
+- **Start Debugging** (`ide_debug_run`) — debugs the `ItemApiTest` run configuration
+- **Evaluate Expression** (`ide_debug_evaluate`) — evaluates `item.sku()` at each pause, then `item.quantity() < item.reorderLevel()` (`false`) and `item.quantity() <= item.reorderLevel()` (`true`) on `CNT-MIX-500`
+- **Resume** (`ide_debug_resume`) — carries on after each pause until the debugger reaches `CNT-MIX-500`
 - **Stop Debugging** (`ide_debug_stop`) and **Remove Breakpoint** (`ide_debug_remove_breakpoint`) — stop the session and clean up the breakpoint
 
-Copilot's own summary also lists the run-configuration lookup, the session state and the stack trace (`ide_debug_list_run_configs`, `ide_debug_session_state`, `ide_debug_stack_trace`). These read-only calls did not ask for approval in the test run.
+Copilot's own summary can also list the session state, the stack trace and the run-configuration lookup (`ide_debug_session_state`, `ide_debug_stack_trace`, `ide_debug_list_run_configs`). These calls only read the debugger's state.
 
 ![Copilot Agent inside IntelliJ IDEA paused live on PricingCalculator.needsRestock at CNT-MIX-500](images/05-intellij-copilot-debugger.png)
 
-> **Presenter note: timing.** With this trimmed prompt on **Copilot Fusion · Standard**, the step took about **14 minutes** with manual approvals and about **21 credits** in the test run. With **Bypass Approvals** on, it should take about **7 minutes** (an estimate, not yet timed), because about 7 of those 14 minutes were spent waiting for approvals. The original, longer prompt took about **28 minutes** on High or Standard (about 31 credits on Standard). It can take longer depending on the model and the load. For the live talk, still play the **prerecorded video** of this step instead of running it live.
+*Captured in an earlier run with manual approvals, so an **Allow Once** card is showing.*
+
+> **Presenter note: timing.** With this prompt, **Bypass Approvals** and **Copilot Fusion · Standard**, the step took about **2 minutes** and about **19 credits** in the latest test run. It can take longer depending on the model and the load. For a live talk, a **prerecorded video** of this step is the safe option.
 
 What you should see after the fix:
 
 - `needsRestock` uses `<=` instead of `<`
-- `discountRate` parses the supplier price book and compiles each SKU `Pattern` once (a static `PRICE_RULES` list) instead of on every call
-- One new regression test for `quantity == reorderLevel` (in the test run, `restockSummaryIncludesItemsExactlyAtReorderLevel` in `ItemApiTest`, expecting 6 items and $3,606.27)
-- `GET /api/items/restock-summary` now returns **6 items** and a total of **$3,606.27**
-- Re-running `ProfileDemoTest` drops runtime from **~1.2–1.7 s** down to **~0.16–0.28 s**, with all **11 tests passing**
+- `discountRate` parses the supplier price book and compiles each SKU `Pattern` once, in a static rule list such as `PRICE_RULES` or `DISCOUNT_RULES` (the name varies), instead of on every call
+- One new regression test for `quantity == reorderLevel` (in the test runs, in `ItemApiTest` or in `PricingCalculatorTest`)
+- `GET /api/items/restock-summary` now returns **6 items** and a total of **$3,606.27**, once you rerun the app
+- Re-running `ProfileDemoTest` drops runtime from about **1 s** down to about **0.2 s**, with all **11 tests passing**
 
-In the test run Copilot changed **3 files**: `PricingCalculator.java`, `ItemApiTest.java` (the new regression test) and a comment in `ProfileDemoTest.java`. If Session 1's test pinned the buggy **4 items / $3,111.62**, Copilot also updates it to **6 items / $3,606.27**. The exact files and test count can vary from run to run, and Copilot's first test run may fail on its own wrong assertion before it fixes it. That is expected.
+In the test runs Copilot changed 3 or 4 files: `PricingCalculator.java`, the test class with the new regression test, a comment in `ProfileDemoTest.java`, and Session 1's test in `ItemApiTest.java` if it pinned the buggy **4 items / $3,111.62** (Copilot updates it to **6 items / $3,606.27**). The exact files and test count can vary from run to run, and Copilot's first test run may fail on its own wrong assertion before it fixes it. That is expected. Review the changed files and select **Keep All**.
 
 ![Fixed PricingCalculator, Copilot summary, and fast ProfileDemoTest run in IntelliJ IDEA](images/06-intellij-after-fix.png)
 
-Commit the fix, push the branch, then review and merge both PRs in the GitHub Copilot app.
+*From an earlier run with an older prompt, so its summary mentions a breakpoint condition added by hand.*
+
+To check the fix in the running app, open the **Run** tool window, select the **InventoryApplication** tab and select **Rerun**, then run the *Restock summary* request in `api.http` again.
+
+Commit the fix and push it to Session 1's branch: in the **Commit** tool window, select the **Changes** checkbox, enter a message, then select **Commit and Push...** and **Push**. In the GitHub Copilot app, Session 1's **View PR** → **Commits** shows the fix on top of the agent's commit, ready to review and merge. To merge the search endpoint too, select **Create PR** on Session 2.
 
 ---
 
@@ -149,17 +155,23 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v15` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v16` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v15
+git reset --hard better-together-v16
 ```
 
 Untracked and ignored files are removed too, except `.idea/` and your local `scripts/` folder.
 
-The scripts then also clean up after a rehearsal, so a second run does not collide with the first one. They remove this repo's GitHub Copilot app worktrees (only those under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`, or `%USERPROFILE%\.copilot\repos\copilot-worktrees\copilot-app-intellij-demo\` on Windows) with `git worktree remove --force`, run `git worktree prune`, and delete the local branches `roryp-restock-summary*` and `roryp-item-search*`. They print what they removed. Any uncommitted work in those worktrees is lost.
+The scripts then also clean up after a rehearsal, so a second run does not collide with the first one. They look only at this repo's GitHub Copilot app worktrees, under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/` (`%USERPROFILE%\.copilot\repos\copilot-worktrees\copilot-app-intellij-demo\` on Windows):
 
-Remote branches and open pull requests are **not** touched. After a rehearsal, close the pull request and delete the pushed branch in GitHub yourself, or a new run may collide with the old one.
+- A demo session's worktree (its branch name contains `-restock-summary` or `-item-search`) is removed with `git worktree remove --force`, so any uncommitted work in it is lost.
+- Any other worktree there is removed only if it holds nothing: no uncommitted changes and no commits that `main` doesn't have, like the ones the app creates ahead of time.
+- Worktrees with other work in them, such as an unrelated session's, are kept, and the scripts say which ones.
+
+Then the scripts run `git worktree prune`, delete the local `*-restock-summary*` and `*-item-search*` branches, and print what they did.
+
+Remote branches and open pull requests are **not** touched. After a rehearsal, close the pull request and delete the pushed branch in GitHub yourself, or a new run may collide with the old one. In the GitHub Copilot app, archive the rehearsal's sessions too (right-click a session, then **Archive**), so the sidebar shows only the new run.
 
 The original Java 8 modernization starting point is still tagged `legacy-start` and is not used in this session.

@@ -46,14 +46,14 @@ All baseline tests pass, including [`ProfileDemoTest`](src/test/java/com/contoso
 
 ## Reset to the start
 
-The demo starting point is tagged `better-together-v17`. To throw away in-progress work and start again:
+The demo starting point is tagged `better-together-v18`. To throw away in-progress work and start again:
 
 ```bash
 ./reset-demo.sh
 ```
 
-On Windows, use `.\reset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v17`, and removes untracked and ignored files, except `.idea/` and your local `scripts/` folder.
+On Windows, use `.\reset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v18`, and removes untracked and ignored files, except `.idea/` and your local `scripts/` folder.
 
-After the hard reset, the scripts also clean up this repo's GitHub Copilot app worktrees, under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`. They remove the demo sessions' worktrees (branch names containing `-restock` or `-search`, such as `roryp-restock-summary-endpoint` or `roryp-items-search-endpoint`) even if they have uncommitted changes, and any other worktree there that holds nothing: no changes and no commits that `main` doesn't have. Worktrees with other work in them are kept. The scripts then delete the local `*-restock*` and `*-search*` branches, except any that are checked out in a worktree they kept, and print what they did. Remote branches and open pull requests are not touched: close them in GitHub.
+After the hard reset, the scripts also clean up this repo's GitHub Copilot app worktrees, under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`. They remove the demo sessions' worktrees (branch names containing `-restock` or `-search`, such as `roryp-restock-summary-endpoint` or `roryp-items-search-endpoint`) even if they have uncommitted changes, and any other worktree there that holds nothing: no changes and no commits that `main` doesn't have. Worktrees with other work in them are kept, and so is any worktree a program has open, such as the one the GitHub Copilot app keeps ready for its next session. The scripts then delete the local `*-restock*` and `*-search*` branches, except any that are checked out in a worktree they kept, and print what they did. Remote branches and open pull requests are not touched: close them in GitHub.
 
 The original Java 8 modernization starting point is still tagged `legacy-start` and is left untouched.

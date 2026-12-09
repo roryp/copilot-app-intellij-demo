@@ -1,6 +1,6 @@
 # Better Together: The GitHub Copilot App and IntelliJ IDEA
 
-A short, stage-ready walkthrough. The app on `main` (tag `better-together-v17`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
+A short, stage-ready walkthrough. The app on `main` (tag `better-together-v18`) already builds and all tests pass. See the GitHub Copilot app and IntelliJ IDEA work as a team on a Java app: kick off **two concurrent agent changes** in the Copilot app, bring the feature into IntelliJ IDEA to test and profile it, then watch Copilot inside IntelliJ drive IntelliJ's debugger to track down and fix two bugs live.
 
 **What you will learn**
 
@@ -155,11 +155,11 @@ To throw away the branch and start again from the known-good baseline:
 ./reset-demo.sh
 ```
 
-On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v17` tag:
+On Windows, run `.\reset-demo.ps1`. This is a hard reset to the `better-together-v18` tag:
 
 ```bash
 git checkout main
-git reset --hard better-together-v17
+git reset --hard better-together-v18
 ```
 
 Untracked and ignored files are removed too, except `.idea/` and your local `scripts/` folder.
@@ -169,6 +169,7 @@ The scripts then also clean up after a rehearsal, so a second run does not colli
 - A demo session's worktree (its branch name contains `-restock` or `-search`, such as `roryp-restock-summary-endpoint` or `roryp-items-search-endpoint`) is removed with `git worktree remove --force`, so any uncommitted work in it is lost.
 - Any other worktree there is removed only if it holds nothing: no uncommitted changes and no commits that `main` doesn't have, like the ones the app creates ahead of time.
 - Worktrees with other work in them, such as an unrelated session's, are kept, and the scripts say which ones.
+- A worktree that a program has open is kept too, so the scripts never leave it half deleted. That includes the one the GitHub Copilot app keeps ready for its next session, and a demo worktree still open in IntelliJ IDEA: close its window and run the reset again.
 
 Then the scripts run `git worktree prune`, delete the local `*-restock*` and `*-search*` branches (except any checked out in a worktree they kept), and print what they did.
 

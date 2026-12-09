@@ -1,7 +1,7 @@
 # Puts the repo back to the Better Together demo starting point.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-$tag = 'better-together-v17'
+$tag = 'better-together-v18'
 
 # PowerShell does not stop when a native command fails, so check each git exit code:
 # if checking out main fails, the reset and clean must not run on another branch.
@@ -33,6 +33,14 @@ function Test-EmptyWorktree([string]$path) {
     $ahead = ((git -C $path rev-list --count main..HEAD) | Out-String).Trim()
     return ($LASTEXITCODE -eq 0 -and $ahead -eq '0')
 }
+# Windows can't rename a folder while a program has it, or a file in it, open. Removing such a
+# folder fails halfway and leaves it empty, which breaks the program using it.
+function Test-InUse([string]$path) {
+    $name = Split-Path $path -Leaf
+    try { Rename-Item -LiteralPath $path -NewName "$name.reset-check" -ErrorAction Stop } catch { return $true }
+    Rename-Item -LiteralPath "$path.reset-check" -NewName $name -ErrorAction Stop
+    return $false
+}
 function Get-Worktrees {
     $list = @()
     $entry = $null
@@ -57,13 +65,23 @@ if ($env:USERPROFILE) {
         if ($wt -ieq $top) { continue }
         if ($wt -match '(^|/)\.\.?(/|$)') { continue }
         if (-not $wt.StartsWith($wtRoot + '/', [System.StringComparison]::OrdinalIgnoreCase)) { continue }
-        if (Test-DemoBranch $w.Branch) {
-            git worktree remove --force $wt
-        } elseif (Test-EmptyWorktree $wt) {
-            git worktree remove $wt
-        } else {
+        $isDemo = Test-DemoBranch $w.Branch
+        if (-not $isDemo -and -not (Test-EmptyWorktree $wt)) {
             Write-Host "Kept Copilot app worktree (not part of the demo, and it has changes or commits that main doesn't have): $wt"
             continue
+        }
+        if (Test-InUse $wt) {
+            if ($isDemo) {
+                Write-Host "Kept Copilot app worktree, because a program has it open. Close it, such as its IntelliJ IDEA window, and run the reset again: $wt"
+            } else {
+                Write-Host "Kept Copilot app worktree, because a program has it open, such as the GitHub Copilot app, which keeps one ready for its next session: $wt"
+            }
+            continue
+        }
+        if ($isDemo) {
+            git worktree remove --force $wt
+        } else {
+            git worktree remove $wt
         }
         if ($LASTEXITCODE -eq 0) {
             Write-Host "Removed Copilot app worktree: $wt"

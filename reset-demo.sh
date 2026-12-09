@@ -2,7 +2,7 @@
 # Puts the repo back to the Better Together demo starting point.
 set -euo pipefail
 cd "$(dirname "$0")"
-TAG=better-together-v17
+TAG=better-together-v18
 
 git checkout -q -f main
 git reset -q --hard "$TAG"
@@ -42,8 +42,16 @@ remove_worktree() {  # $1 = path, $2 = optional --force
   fi
 }
 
+# Windows can't rename a folder while a program has it, or a file in it, open. Removing such a
+# folder fails halfway and leaves it empty, which breaks the program using it.
+in_use() {
+  mv "$1" "$1.reset-check" 2>/dev/null || return 0
+  mv "$1.reset-check" "$1" || { echo "Could not rename $1.reset-check back to $1" >&2; return 0; }
+  return 1
+}
+
 clean_worktree() {  # $1 = path, $2 = branch (empty when detached)
-  local wt="$1" root
+  local wt="$1" root demo
   [ -n "$wt" ] || return 0
   [ "$wt" = "$top" ] && return 0
   case "/$wt/" in */../*|*/./*) return 0 ;; esac
@@ -51,11 +59,23 @@ clean_worktree() {  # $1 = path, $2 = branch (empty when detached)
     case "$wt" in
       "$root"/?*)
         if is_demo_branch "$2"; then
-          remove_worktree "$wt" --force
+          demo=1
         elif is_empty_worktree "$wt"; then
-          remove_worktree "$wt"
+          demo=0
         else
           echo "Kept Copilot app worktree (not part of the demo, and it has changes or commits that main doesn't have): $wt"
+          return 0
+        fi
+        if in_use "$wt"; then
+          if [ "$demo" = 1 ]; then
+            echo "Kept Copilot app worktree, because a program has it open. Close it, such as its IntelliJ IDEA window, and run the reset again: $wt"
+          else
+            echo "Kept Copilot app worktree, because a program has it open, such as the GitHub Copilot app, which keeps one ready for its next session: $wt"
+          fi
+        elif [ "$demo" = 1 ]; then
+          remove_worktree "$wt" --force
+        else
+          remove_worktree "$wt"
         fi
         return 0
         ;;

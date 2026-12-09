@@ -48,10 +48,11 @@ class ItemApiTest {
         mvc.perform(get("/api/items/restock-summary"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[*].sku").value(contains(
-                        "CNT-TENT-01", "CNT-STOVE-2", "CNT-POLES-2", "CNT-BAR-12")))
-                .andExpect(jsonPath("$.itemCount").value(4))
+                        "CNT-TENT-01", "CNT-STOVE-2", "CNT-MIX-500",
+                        "CNT-POLES-2", "CNT-BAR-12", "CNT-LAMP-01")))
+                .andExpect(jsonPath("$.itemCount").value(6))
                 .andExpect(jsonPath("$.totalRestockCost").value(greaterThan(0.0)))
-                .andExpect(jsonPath("$.totalRestockCost").value(3111.62));
+                .andExpect(jsonPath("$.totalRestockCost").value(3606.27));
     }
 
     @Test

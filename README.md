@@ -43,6 +43,8 @@ Eight Contoso Outdoor items, each with an id, SKU, name, category, quantity, reo
 
 [`PricingCalculator`](src/main/java/com/contoso/inventory/service/PricingCalculator.java) is the helper you will use in the demo. It knows whether an item needs restocking, how many units to order (up to twice the reorder level), and the discounted restock cost from the supplier price book. [`src/http/api.http`](src/http/api.http) is an IntelliJ HTTP Client file for exercising the API.
 
+Items at or below their reorder level need restocking. The seeded catalog produces six restock lines totaling 3606.27, including Trail Mix 500g and Headlamp at their reorder levels. Supplier rates and regex patterns are loaded once, and the highest matching discount wins.
+
 All baseline tests pass, including [`ProfileDemoTest`](src/test/java/com/contoso/inventory/ProfileDemoTest.java), which you will profile in IntelliJ.
 
 ## Reset to the start

@@ -1,7 +1,7 @@
 # Puts the repo back to the Better Together demo starting point.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-$tag = 'better-together-v14'
+$tag = 'better-together-v15'
 
 # PowerShell does not stop when a native command fails, so check each git exit code:
 # if checking out main fails, the reset and clean must not run on another branch.
@@ -12,7 +12,7 @@ function Invoke-Git {
 
 Invoke-Git checkout -q -f main
 Invoke-Git reset -q --hard $tag
-Invoke-Git clean -q -fdx -e .idea/
+Invoke-Git clean -q -fdx -e .idea/ -e scripts/
 Invoke-Git worktree prune
 
 # Clean up after a rehearsal: remove this repo's GitHub Copilot app worktrees and the

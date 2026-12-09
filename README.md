@@ -46,13 +46,13 @@ All baseline tests pass, including [`ProfileDemoTest`](src/test/java/com/contoso
 
 ## Reset to the start
 
-The demo starting point is tagged `better-together-v14`. To throw away in-progress work and start again:
+The demo starting point is tagged `better-together-v15`. To throw away in-progress work and start again:
 
 ```bash
 ./reset-demo.sh
 ```
 
-On Windows, use `.\reset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v14`, and removes untracked files.
+On Windows, use `.\reset-demo.ps1`. It checks out `main`, runs `git reset --hard better-together-v15`, and removes untracked and ignored files, except `.idea/` and your local `scripts/` folder.
 
 After the hard reset, the scripts also remove this repo's GitHub Copilot app worktrees (only under `~/.copilot/repos/copilot-worktrees/copilot-app-intellij-demo/`) and the local branches `roryp-restock-summary*` and `roryp-item-search*`, and print what they removed. Remote branches and open pull requests are not touched: close them in GitHub.
 

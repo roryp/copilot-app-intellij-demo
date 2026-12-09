@@ -2,11 +2,11 @@
 # Puts the repo back to the Better Together demo starting point.
 set -euo pipefail
 cd "$(dirname "$0")"
-TAG=better-together-v14
+TAG=better-together-v15
 
 git checkout -q -f main
 git reset -q --hard "$TAG"
-git clean -q -fdx -e .idea/
+git clean -q -fdx -e .idea/ -e scripts/
 git worktree prune
 
 # Clean up after a rehearsal: remove this repo's GitHub Copilot app worktrees and the

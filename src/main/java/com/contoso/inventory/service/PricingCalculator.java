@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 public class PricingCalculator {
@@ -81,11 +82,33 @@ public class PricingCalculator {
             ^CNT-REFURB-LAMP-.*,0.15
             """;
 
+    private static final List<DiscountRule> DISCOUNT_RULES = parsePriceBook();
+
+    private record DiscountRule(Pattern pattern, BigDecimal rate) {}
+
+    private static List<DiscountRule> parsePriceBook() {
+        List<DiscountRule> rules = new ArrayList<>();
+        for (String line : SUPPLIER_PRICE_BOOK.lines().toList()) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                continue;
+            }
+            String[] parts = trimmed.split(",", -1);
+            if (parts.length != 2) {
+                throw new IllegalArgumentException("Invalid supplier price book line: " + line);
+            }
+            rules.add(new DiscountRule(
+                    Pattern.compile(parts[0].trim()),
+                    new BigDecimal(parts[1].trim())));
+        }
+        return List.copyOf(rules);
+    }
+
     /**
      * An item needs restocking when on-hand quantity is at or below its reorder level.
      */
     public boolean needsRestock(Item item) {
-        return item.quantity() < item.reorderLevel();
+        return item.quantity() <= item.reorderLevel();
     }
 
     /**
@@ -101,24 +124,13 @@ public class PricingCalculator {
 
     /**
      * Looks up the supplier discount for a SKU by matching it against the
-     * price book. The book is parsed and each pattern is applied on every call.
+     * price book. Rates and compiled patterns are loaded once and reused.
      */
     public BigDecimal discountRate(Item item) {
         BigDecimal best = BigDecimal.ZERO;
-        for (String line : SUPPLIER_PRICE_BOOK.lines().toList()) {
-            String trimmed = line.trim();
-            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
-                continue;
-            }
-            String[] parts = trimmed.split(",");
-            if (parts.length != 2) {
-                continue;
-            }
-            if (item.sku().matches(parts[0].trim())) {
-                BigDecimal rate = new BigDecimal(parts[1].trim());
-                if (rate.compareTo(best) > 0) {
-                    best = rate;
-                }
+        for (DiscountRule rule : DISCOUNT_RULES) {
+            if (rule.pattern().matcher(item.sku()).matches() && rule.rate().compareTo(best) > 0) {
+                best = rule.rate();
             }
         }
         return best;

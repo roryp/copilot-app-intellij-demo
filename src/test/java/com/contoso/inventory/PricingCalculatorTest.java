@@ -25,6 +25,15 @@ class PricingCalculatorTest {
     }
 
     @Test
+    void itemExactlyAtReorderLevelNeedsRestock() {
+        Item trailMix = item("CNT-MIX-500", 20, 20, "8.99");
+
+        assertThat(calculator.needsRestock(trailMix)).isTrue();
+        assertThat(calculator.restockQuantity(trailMix)).isEqualTo(20);
+        assertThat(calculator.restockCost(trailMix)).isEqualByComparingTo("152.80");
+    }
+
+    @Test
     void itemClearlyAboveReorderLevelDoesNotNeedRestock() {
         Item bag = item("CNT-BAG-04", 12, 6, "89.50");
 

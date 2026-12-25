@@ -6,6 +6,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,6 +47,16 @@ class ItemApiTest {
     void unknownSkuReturns404() throws Exception {
         mvc.perform(get("/api/items/NO-SUCH-SKU"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void summarizesItemsNeedingRestock() throws Exception {
+        mvc.perform(get("/api/items/restock-summary"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].sku", contains(
+                        "CNT-TENT-01", "CNT-STOVE-2", "CNT-POLES-2", "CNT-BAR-12")))
+                .andExpect(jsonPath("$.itemCount").value(4))
+                .andExpect(jsonPath("$.totalRestockCost").value(greaterThan(0.0), Double.class));
     }
 
     @Test
